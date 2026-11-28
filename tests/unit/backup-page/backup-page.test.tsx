@@ -475,6 +475,54 @@ describe("restore, add to what is here (PRD-26)", () => {
     expect(await layer().burnSessions.get(first)).toBeTruthy();
   });
 
+  it("says when two planned entries will name one batch, keeps Restore enabled, and restores as is (L-1)", async () => {
+    const { container } = renderPage();
+    await screen.findByText(B.neverBackedUp.title);
+    const lib = await makeLibrary(layer());
+    const { version } = await layer().versions.save(newFormulaRequest(we5Input(lib)));
+    const planId = crypto.randomUUID();
+    await layer().productionPlans.create({ planId, versionId: version.id, plannedOn: "2026-11-10", label: "First" });
+    await layer().batches.create({
+      batchId: crypto.randomUUID(),
+      versionId: version.id,
+      producedOn: "2026-11-10",
+      productionPlanId: planId,
+      entries: [],
+    });
+    const db = openDatabase();
+    let text: string;
+    const secondId = crypto.randomUUID();
+    try {
+      const stored = (await db.productionPlans.get(planId))!;
+      await db.productionPlans.put({ ...stored, id: secondId, plannedOn: "2026-11-12", label: "Second" });
+      text = (await exportBackup(db, { now: () => "2026-11-16T09:00:00.000Z" })).json;
+      await Promise.all(db.tables.map((t) => t.clear()));
+    } finally {
+      db.close();
+    }
+    choose(container, text, GOOD_NAME);
+    expect(await screen.findByText(GOOD_NAME)).toBeTruthy();
+    expect(screen.getByText(B.previewSharedBatches(1))).toBeTruthy();
+    expect(B.previewSharedBatches(2)).toBe(
+      "2 batches will be named by more than one planned entry. The restore keeps them as they are; you can choose which entry keeps each batch on the Schedule page.",
+    );
+    expect(restoreButton().hasAttribute("disabled")).toBe(false);
+    fireEvent.click(restoreButton());
+    expect(await screen.findByText(B.resultTitle)).toBeTruthy();
+    const restored = await layer().productionPlans.list();
+    expect(restored).toHaveLength(2);
+    expect(restored.map((e) => e.plan.batchId)).toEqual([restored[0].plan.batchId, restored[0].plan.batchId]);
+    expect(restored[0].sharesBatchWith).toHaveLength(1);
+  });
+
+  it("shows no shared-batch line for an ordinary file", async () => {
+    const { container } = renderPage();
+    await screen.findByText(B.neverBackedUp.title);
+    choose(container, goodText, GOOD_NAME);
+    await screen.findByText(GOOD_NAME);
+    expect(screen.queryByText(/named by more than one planned entry/)).toBeNull();
+  });
+
   it("shows no burn lines for an ordinary file", async () => {
     const { container } = renderPage();
     await screen.findByText(B.neverBackedUp.title);

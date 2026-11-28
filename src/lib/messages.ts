@@ -1033,6 +1033,37 @@ export const MESSAGES = {
     planDeleteConfirm: "Delete entry",
     planDeleteKeep: "Keep entry",
     planDeleteFailed: "The entry was not deleted. Try again.",
+    // WRITTEN HERE (v0.3 traceability, L-1)
+    sharedBatchRowNote: "Another planned entry also names this batch.",
+    // WRITTEN HERE (v0.3 traceability, L-1)
+    sharedBatchOpenEntry: "Open entry",
+    // WRITTEN HERE (v0.3 traceability, L-1)
+    sharedBatchHeading: "Another planned entry names this batch",
+    // WRITTEN HERE (v0.3 traceability, L-1)
+    sharedBatchBody: (n: number) =>
+      n === 1
+        ? "This entry and one other planned entry both name the same batch. Nothing has been changed. You can choose which entry keeps the batch."
+        : `This entry and ${n} other planned entries all name the same batch. Nothing has been changed. You can choose which entry keeps the batch.`,
+    // WRITTEN HERE (v0.3 traceability, L-1)
+    sharedBatchOtherEntry: (date: string, label: string | null) => (label ? `${date} · ${label}` : date),
+    // WRITTEN HERE (v0.3 traceability, L-1)
+    sharedBatchRelease: "Keep the batch on the other entry",
+    // WRITTEN HERE (v0.3 traceability, L-1)
+    sharedBatchReleaseTitle: "Keep the batch on the other entry?",
+    // WRITTEN HERE (v0.3 traceability, L-1)
+    sharedBatchReleaseBody:
+      "This entry becomes open again, with no batch. The batch and the other entry are not changed.",
+    // WRITTEN HERE (v0.3 traceability, L-1)
+    sharedBatchReleaseConfirm: "Make this entry open",
+    // WRITTEN HERE (v0.3 traceability, L-1)
+    sharedBatchReleaseKeep: "Cancel",
+    // WRITTEN HERE (v0.3 traceability, L-1)
+    sharedBatchReleased: "This entry is open again. The batch stays on the other entry.",
+    // WRITTEN HERE (v0.3 traceability, L-1)
+    sharedBatchReleaseFailed: "The entry was not changed. Try again.",
+    // WRITTEN HERE (v0.3 traceability, L-1)
+    sharedBatchReleaseRefused:
+      "The entry was not changed. No other entry names this batch any more, so this one keeps it.",
     planNotFoundTitle: "Planned production not found",
     planNotFoundBody:
       "It may have been deleted, or the link may be wrong. Your formulas and batches are not affected.",
@@ -1527,6 +1558,9 @@ export const MESSAGES = {
     // WRITTEN HERE (v0.2 integration QA)
     previewSharedPlannedTests: (n: number) =>
       `${countOf(n, "planned burn test")} will be linked to more than one burn test. Open those burn tests to choose which one stays linked.`,
+    // WRITTEN HERE (v0.3 traceability, L-1)
+    previewSharedBatches: (n: number) =>
+      `${countOf(n, "batch", "batches")} will be named by more than one planned entry. The restore keeps ${n === 1 ? "it as it is" : "them as they are"}; you can choose which entry keeps ${n === 1 ? "the batch" : "each batch"} on the Schedule page.`,
     replaceTitle: "Replace everything on this device?",
     replaceAffects: (counts: BackupCounts) => {
       const list = countsList(counts);

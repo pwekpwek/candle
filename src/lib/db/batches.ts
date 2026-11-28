@@ -227,6 +227,11 @@ export function createBatchesRepo(db: CandleDatabase, now: () => string): Batche
           if (entry && entry.batchId !== null) {
             throw new DataError("invalid", `Production plan ${entry.id} already has a batch.`);
           }
+          // L-1: a batch is named by at most one entry. A new batch id is never
+          // named yet; only damaged data could have an entry pointing at it.
+          if (entry && (await db.productionPlans.where("batchId").equals(request.batchId).count()) > 0) {
+            throw new DataError("invalid", `Batch ${request.batchId} is already named by a planned entry.`);
+          }
 
           const lots = await resolveLots(db, version, request.lots ?? [], []);
           const timestamp = now();

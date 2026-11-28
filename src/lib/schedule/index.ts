@@ -11,6 +11,7 @@ import {
 } from "./schedule";
 
 export * from "./contract";
+export { entriesSharingBatch, type EntryBatchLink } from "./shared-batches";
 export { addDays, daysBetween, isLocalDate, todayLocal } from "./dates";
 export {
   attentionCount,

@@ -14,6 +14,7 @@ import {
   polyfillBrowser,
   seedBatch,
   seedFormula,
+  seedSharedBatch,
 } from "./harness";
 
 const nav = vi.hoisted(() => ({ replace: vi.fn(), push: vi.fn(), search: "", path: "/" }));
@@ -277,5 +278,35 @@ describe("Schedule in the navigation", () => {
     const list = (await screen.findAllByRole("link")).map((l) => l.closest("ul")!)[0];
     expect(list.className).toContain("grid-cols-5");
     expect(within(list).getAllByRole("link")).toHaveLength(5);
+  });
+});
+
+describe("Schedule page: two entries naming one batch (L-1)", () => {
+  it("notes it on both entries, with a link to each entry, and leaves other rows alone", async () => {
+    const s = await seedSharedBatch(daysFromToday(-3), daysFromToday(4));
+    await layer().productionPlans.create({
+      planId: crypto.randomUUID(),
+      versionId: s.version.id,
+      plannedOn: daysFromToday(8),
+      label: "Ordinary run",
+    });
+    render(<ScheduleView />);
+    await screen.findByRole("region", { name: S.groupUpcoming });
+    const notes = screen.getAllByTestId("shared-batch-note");
+    expect(notes).toHaveLength(2);
+    for (const note of notes) expect(note).toHaveTextContent(S.sharedBatchRowNote);
+    const links = screen.getAllByRole("link", { name: S.sharedBatchOpenEntry });
+    expect(links.map((l) => l.getAttribute("href")).sort()).toEqual(
+      [`/schedule/plan/${s.firstId}`, `/schedule/plan/${s.secondId}`].sort(),
+    );
+    const ordinary = screen.getAllByTestId("schedule-row").find((r) => r.textContent?.includes("Ordinary run"))!;
+    expect(within(ordinary).queryByText(S.sharedBatchRowNote)).toBeNull();
+  });
+
+  it("shows no note when each batch has one entry", async () => {
+    await seedEverything();
+    render(<ScheduleView />);
+    await screen.findByRole("region", { name: S.groupOverdue });
+    expect(screen.queryByText(S.sharedBatchRowNote)).toBeNull();
   });
 });

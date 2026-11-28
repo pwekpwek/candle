@@ -55,7 +55,7 @@ function entry(plannedOn: string, linked: Batch | null): ProductionPlanListItem 
     createdAt: T,
     updatedAt: T,
   };
-  return { plan: p, formula, version, batch: linked };
+  return { plan: p, formula, version, batch: linked, sharesBatchWith: [] };
 }
 
 /** Plain UTC arithmetic, independent of the module under test. */

@@ -167,6 +167,8 @@ function Row({
   /** The batch link, on its own line so it can be a 44px tap target without breaking the text. */
   let batchLink: React.ReactNode = null;
   let action: React.ReactNode = null;
+  /** L-1: another entry names the same batch. */
+  let sharedNote: React.ReactNode = null;
 
   if (item.kind === "milestone") {
     const { batch, formula, version } = item.source;
@@ -214,6 +216,19 @@ function Row({
         {formula.archivedAt !== null ? <ArchivedBadge /> : null}
       </>
     );
+    if (item.source.sharesBatchWith.length > 0) {
+      sharedNote = (
+        <div data-testid="shared-batch-note">
+          <p className="mt-0.5 text-sm text-text-secondary">{S.sharedBatchRowNote}</p>
+          <Link
+            href={`/schedule/plan/${plan.id}`}
+            className="flex min-h-11 w-fit max-w-full items-center text-sm font-semibold text-foreground underline-offset-4 hover:underline"
+          >
+            {S.sharedBatchOpenEntry}
+          </Link>
+        </div>
+      );
+    }
   }
 
   return (
@@ -234,6 +249,7 @@ function Row({
           ) : null}
           <StateBadge state={item.state} doneOn={item.doneOn} />
         </p>
+        {sharedNote}
       </div>
       {action}
     </li>

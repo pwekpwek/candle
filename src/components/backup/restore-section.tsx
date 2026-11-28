@@ -539,6 +539,11 @@ export function RestoreSection({
                 {B.previewSharedPlannedTests(plan.burnChecks.sharedPlannedTests)}
               </p>
             ) : null}
+            {plan.entryChecks.sharedBatches > 0 ? (
+              <p className="text-text-secondary">
+                {B.previewSharedBatches(plan.entryChecks.sharedBatches)}
+              </p>
+            ) : null}
           </div>
 
           <RadioGroup

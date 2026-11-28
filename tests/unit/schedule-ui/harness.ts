@@ -81,3 +81,29 @@ export async function makeBatch(
   });
   return batch;
 }
+
+/**
+ * L-1: a batch made from an entry, plus a second entry naming the same batch,
+ * written straight to the database as older data or a restore would hold it.
+ */
+export async function seedSharedBatch(firstDate: string, secondDate: string, secondLabel?: string) {
+  const s = await seedFormula();
+  const first = await layer().productionPlans.create({
+    planId: crypto.randomUUID(),
+    versionId: s.version.id,
+    plannedOn: firstDate,
+    label: "First run",
+  });
+  const batch = await makeBatch(s.version.id, firstDate, "Shared batch", first.plan.id);
+  const db = openDatabase();
+  const stored = (await db.productionPlans.get(first.plan.id))!;
+  const secondId = crypto.randomUUID();
+  await db.productionPlans.put({
+    ...stored,
+    id: secondId,
+    plannedOn: secondDate,
+    label: secondLabel ?? "Second run",
+  });
+  db.close();
+  return { ...s, batch, firstId: first.plan.id, secondId };
+}

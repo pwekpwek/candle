@@ -13,6 +13,7 @@ import {
   polyfillBrowser,
   seedFormula,
   seedRevision,
+  seedSharedBatch,
 } from "./harness";
 
 const nav = vi.hoisted(() => ({ replace: vi.fn(), push: vi.fn(), search: "" }));
@@ -343,5 +344,68 @@ describe("formula page", () => {
     fireEvent.click(within(dialog).getByRole("button", { name: F.deleteConfirm }));
     await waitFor(() => expect(nav.replace).toHaveBeenCalledWith("/"));
     expect(await layer().productionPlans.get(s.plan.id)).toBeUndefined();
+  });
+});
+
+describe("planned production: another entry names the same batch (L-1)", () => {
+  it("shows nothing extra for an ordinary entry", async () => {
+    const s = await seedPlan();
+    render(<PlanView planId={s.plan.id} />);
+    await screen.findByRole("heading", { level: 1 });
+    expect(screen.queryByText(S.sharedBatchHeading)).toBeNull();
+    expect(screen.queryByRole("button", { name: S.sharedBatchRelease })).toBeNull();
+  });
+
+  it("lists the other entry, asks first, then makes this entry open and leaves the rest", async () => {
+    const s = await seedSharedBatch(daysFromToday(-3), daysFromToday(4), "Second run");
+    render(<PlanView planId={s.secondId} />);
+    expect(await screen.findByText(S.sharedBatchHeading)).toBeInTheDocument();
+    expect(screen.getByText(S.sharedBatchBody(1))).toBeInTheDocument();
+    expect(
+      await screen.findByRole("link", { name: S.sharedBatchOtherEntry(fmt(daysFromToday(-3)), "First run") }),
+    ).toHaveAttribute("href", `/schedule/plan/${s.firstId}`);
+
+    // Cancel changes nothing.
+    fireEvent.click(screen.getByRole("button", { name: S.sharedBatchRelease }));
+    let dialog = await screen.findByRole("dialog");
+    expect(within(dialog).getByText(S.sharedBatchReleaseBody)).toBeInTheDocument();
+    fireEvent.click(within(dialog).getByRole("button", { name: S.sharedBatchReleaseKeep }));
+    await waitFor(() => expect(screen.queryByRole("dialog")).not.toBeInTheDocument());
+    expect((await layer().productionPlans.get(s.secondId))!.plan.batchId).toBe(s.batch.id);
+
+    fireEvent.click(screen.getByRole("button", { name: S.sharedBatchRelease }));
+    dialog = await screen.findByRole("dialog");
+    fireEvent.click(within(dialog).getByRole("button", { name: S.sharedBatchReleaseConfirm }));
+
+    expect(await screen.findByText(S.sharedBatchReleased)).toBeInTheDocument();
+    await waitFor(() => expect(screen.queryByText(S.sharedBatchHeading)).toBeNull());
+    expect(screen.getByText(S.planOpenLine)).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: S.planCreateBatch })).toBeInTheDocument();
+    expect(screen.getByText(S.sharedBatchReleased).closest("[tabindex='-1']")).toHaveFocus();
+    expect((await layer().productionPlans.get(s.secondId))!.plan.batchId).toBeNull();
+    expect((await layer().productionPlans.get(s.firstId))!.plan.batchId).toBe(s.batch.id);
+    expect(await layer().batches.get(s.batch.id)).toBeDefined();
+  });
+
+  it("says so plainly when the other entry is gone by then (refused)", async () => {
+    const s = await seedSharedBatch(daysFromToday(-3), daysFromToday(4));
+    render(<PlanView planId={s.secondId} />);
+    fireEvent.click(await screen.findByRole("button", { name: S.sharedBatchRelease }));
+    const dialog = await screen.findByRole("dialog");
+    // Changed meanwhile: the other entry is deleted behind the open page.
+    await layer().productionPlans.delete(s.firstId);
+    fireEvent.click(within(dialog).getByRole("button", { name: S.sharedBatchReleaseConfirm }));
+    expect(await within(dialog).findByText(S.sharedBatchReleaseRefused)).toBeInTheDocument();
+    expect((await layer().productionPlans.get(s.secondId))!.plan.batchId).toBe(s.batch.id);
+  });
+
+  it("shows a try-again message when saving fails", async () => {
+    const s = await seedSharedBatch(daysFromToday(-3), daysFromToday(4));
+    render(<PlanView planId={s.secondId} />);
+    fireEvent.click(await screen.findByRole("button", { name: S.sharedBatchRelease }));
+    const dialog = await screen.findByRole("dialog");
+    vi.spyOn(layer().productionPlans, "releaseBatch").mockRejectedValueOnce(new Error("offline"));
+    fireEvent.click(within(dialog).getByRole("button", { name: S.sharedBatchReleaseConfirm }));
+    expect(await within(dialog).findByText(S.sharedBatchReleaseFailed)).toBeInTheDocument();
   });
 });

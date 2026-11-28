@@ -483,6 +483,12 @@ export type ProductionPlanListItem = {
   version: FormulaVersion;
   /** The batch made from it, or null while open. */
   batch: Batch | null;
+  /**
+   * v0.3 traceability (L-1): ids of the other entries that name the same
+   * batch, earliest planned first. Empty normally; only older data or a
+   * restore can leave two entries on one batch. Never changed automatically.
+   */
+  sharesBatchWith: string[];
 };
 
 export type ProductionPlansRepo = {
@@ -497,6 +503,14 @@ export type ProductionPlansRepo = {
   update(id: string, input: ProductionPlanInput): Promise<ProductionPlan>;
   /** Removes the entry only. A batch made from it is untouched. */
   delete(id: string): Promise<void>;
+  /**
+   * v0.3 traceability (L-1): the maker chose another entry to keep this
+   * entry's batch, so this entry becomes open again (batchId null). Allowed
+   * only while another entry names the same batch: "invalid" otherwise, so a
+   * batch never loses its only entry this way. "not-found" if missing. The
+   * batch and the other entries are untouched.
+   */
+  releaseBatch(id: string): Promise<ProductionPlan>;
 };
 
 export type CureScheduleItem = {
