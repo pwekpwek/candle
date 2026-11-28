@@ -74,6 +74,10 @@ Read this before any task. The specs are in `docs/specs/`. The task list is `doc
 | `src/lib/db/{cost-items,cost-sheets}.ts`, prices and candle counts in `src/lib/db/{materials,material-lots,batches}.ts`, `src/lib/schemas/cost.ts`, TrueCandle Cost parts of `src/lib/{types.ts,db,backup,schemas}`, `src/lib/cost/contract.ts` | v0.3 TrueCandle Cost (lead) | Packaging items, cost sheets, schema 7, backup format 7, integrity links, calculator contract |
 | `src/lib/cost/{rational,calc,format,parse,index}.ts`, `tests/fixtures/cost-worked-batch.ts` | v0.3 TrueCandle Cost | Exact-fraction calculator, PHP formatting, money parsing, worked batch WB-1 |
 | `src/components/{materials,lots,batches}/**` (price and count fields), `src/components/cost-items/**`, `src/app/materials/items/**` | v0.3 TrueCandle Cost | Material and lot prices, packaging and items list, candle counts on the batch form and page |
+| `src/lib/db/batch-record.ts`, `investigationCount` and `latestCostSheet` in `src/lib/db/batch-trace.ts`, "Batch record" types in `src/lib/db/contract.ts` | v0.3 traceability QA (lead) | The batch record read model: one read-only transaction per batch |
+| `src/components/batches/record/**`, `src/app/batches/[batchId]/record/**`, the three summary columns in `src/lib/batchtrace/csv.ts` | v0.3 traceability QA | Batch record page and printable report, entry links on the batch page and the Batches list, CSV summary columns |
+| `src/lib/schedule/shared-batches.ts`, `sharesBatchWith` and `releaseBatch` in `src/lib/db/production-plans.ts`, `entryChecks` in `src/lib/backup/plan.ts`; the L-1 parts of `src/components/schedule/{schedule-view,plan-view}.tsx` and `src/components/backup/restore-section.tsx` | v0.3 traceability QA (L-1) | Planned entries that share a batch: flagged, never changed automatically |
+| `tests/upgrade-chain/run-trace.sh` and the `chainlots`, `chainfix`, `trace7`, `restore02`, `restore05ch`, `restore06ch`, `restore07ch` phases of `chain.spec.ts` | v0.3 traceability QA (lead) | One browser profile from v0.1 to schema 7, restores of formats 1 to 7 |
 | `src/components/cost/**`, `src/app/costs/**` | v0.3 TrueCandle Cost | Cost sheets: new, sheet page, editor with live results, copy and update, list, sections on the formula and batch pages |
 
 ## Routes
@@ -93,6 +97,8 @@ Read this before any task. The specs are in `docs/specs/`. The task list is `doc
 | `/batches/new?version=[versionId]` | Create batch from a saved version (v0.2) |
 | `/batches/[batchId]` | Batch detail and edit, with its Curing section (v0.2) |
 | `/batches/[batchId]/cure-plan` | Cure-plan editor (v0.2 CurePilot) |
+| `/batches/[batchId]/record` | Batch record: exact version and weights, lots as recorded with "now reads as" hints, cure plan and planned entry, burn tests and photos, investigations and hypotheses, corrective experiments both ways, cost sheets as saved; reached from the batch page and each Batches row (v0.3 traceability) |
+| `/batches/[batchId]/record/report` | Printable batch record (browser Print / Save as PDF); states the records are the maker's own and certify nothing (v0.3 traceability) |
 | `/schedule` | Schedule: overdue, due today, upcoming, done (v0.2 CurePilot) |
 | `/schedule/plan/new?version=[versionId]` | Plan production of a saved version (v0.2 CurePilot) |
 | `/schedule/plan/[planId]` | Planned production entry: edit, delete, Create batch (v0.2 CurePilot) |
@@ -226,3 +232,13 @@ Full design, the worked batch and compatibility notes: `docs/v0.3-cost.md`.
 - **Candle counts on batches** are optional (`candlesMade` 1 to 100,000, `sellable` 0 to made); on update absent keeps, null clears.
 - **Delete rules:** batch and formula delete refused (`in-use`) while a cost sheet is based on them. Lots, materials and packaging items never block (sheets hold copies); deleting a packaging item is allowed after a confirmation that counts the sheets keeping their copy.
 - **Schema 7** adds `costItems` and `costSheets` (index `batchId`, null for version sheets). **Backup format 7** adds both; formats 1 to 6 are read with their own record shapes (`MaterialSchemaV1`, `MaterialLotSchemaV5`, `BatchSchemaV5`). Restore integrity adds: cost sheet to version (of its formula), batch sheet to batch (made from that version), each material line to a component of the version with that component's material (`line-of-other-material`). Lot ids, item ids and `copiedFromId` on a sheet are soft.
+
+## v0.3 traceability QA decisions (2026-11-29)
+
+Plan, results and findings: `docs/v0.3-traceability-qa.md`.
+
+- **The batch record is read, never stored.** `batchRecord.read(batchId)` gathers everything in one read-only transaction and writes nothing (not even the change counter). No schema or backup format change: schema 7, IndexedDB 70 and backup format 7 stay.
+- **Recorded first, current as hints.** Material names come from the version's snapshot, lot codes and supplier names from the batch's lot snapshot. Where the library now reads differently the record adds a "Now reads as" line (`NowReadsAs`); it never replaces the recorded value. Cost sheets are snapshots by design and get no hints.
+- **Export is the browser's Print / Save as PDF** of `/batches/[batchId]/record/report`, following the BurnMatrix report pattern. The report says the records are the maker's own and certify nothing.
+- **Batches CSV** gains three columns after "Burn tests": "Investigations", "Latest cost per sellable candle (PHP)" (from the most recently made batch cost sheet, as saved; a plain decimal, empty without a sheet or with 0 sellable) and "Latest cost sheet complete" (Yes/No), so an incomplete figure is never read as complete.
+- **L-1 (two planned entries naming one batch):** the app's writes never create it (`batches.create` also refuses an entry when another entry already names that batch id). Older data or a restore can bring it; nothing changes it automatically. `ProductionPlanListItem.sharesBatchWith` flags it on the Schedule page and the entry page, where the maker can choose which entry keeps the batch (`productionPlans.releaseBatch` reopens the chosen entry, only while another entry names the batch). The restore preview counts it (`RestorePlan.entryChecks.sharedBatches`, judged on the data after the chosen mode) and never refuses or changes it, as with the v0.2 M-1 burn-test link.
