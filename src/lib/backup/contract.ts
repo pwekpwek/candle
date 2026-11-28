@@ -278,6 +278,13 @@ export type RestorePlan = {
    */
   burnChecks: { datesBeforeBatch: number; sharedPlannedTests: number };
   /**
+   * v0.3 traceability (L-1), informational: batches that two or more planned
+   * production entries will name once the plan is applied. The restore never
+   * refuses or changes them; the preview says so and the Schedule page flags
+   * the entries for the maker to choose which one keeps the batch.
+   */
+  entryChecks: { sharedBatches: number };
+  /**
    * What the plan was built from, for the stale check in `applyRestore`
    * (DATA-24): the checked envelope (by reference) and a copy of the device
    * data taken when the plan was made. Added in wave 7.

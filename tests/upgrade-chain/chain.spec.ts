@@ -46,7 +46,15 @@ import {
   saveBatchChanges,
   setBatchLot,
 } from "../e2e/helpers-lots";
-import { recordCostThroughScreens } from "../e2e/helpers-cost";
+import {
+  backToSheet,
+  createSheetFromBatch,
+  recordCostThroughScreens,
+  recordPurchase,
+  saveSheet,
+  setBatchCounts,
+  setDefaultPrice,
+} from "../e2e/helpers-cost";
 
 const PHASE = process.env.PHASE ?? "";
 const PROFILE = process.env.CHAIN_PROFILE ?? "";
@@ -667,8 +675,151 @@ test("cost7: TrueCandle Cost build keeps the schema 6 profile and records prices
   });
 });
 
+/**
+ * v0.3 traceability QA (`run-trace.sh`): the v0.2 chain profile continues in
+ * the SAME persistent profile after `bm` (schema 4, served from c922234):
+ *
+ *   chainlots (35712da, schema 5) -> chainfix (ac75476, schema 6)
+ *   -> trace7 (this branch, schema 7)
+ *
+ * Each phase checks every record the previous one left is unchanged (photo
+ * bytes by SHA-256), adds that slice's data with the screens and exports a
+ * backup of its format for the restore phases. `trace7` then opens the batch
+ * record and the printable report and checks they name the original version,
+ * the lot, the burn test, the investigation, the experiment and the cost sheet.
+ */
+
+/** The batch record and its report show `texts`; the report says it certifies nothing. */
+async function expectRecord(page: Page, batchId: string, texts: string[]) {
+  await page.goto(`/batches/${batchId}/record`);
+  for (const text of texts) await expect(page.getByText(text, { exact: false }).first()).toBeVisible({ timeout: SLOW });
+  await page.goto(`/batches/${batchId}/record/report`);
+  for (const text of texts) await expect(page.getByText(text, { exact: false }).first()).toBeVisible({ timeout: SLOW });
+  await expect(page.getByText(/certify nothing|certif/i).first()).toBeVisible({ timeout: SLOW });
+}
+
+test("chainlots: v0.3 lots build keeps the v0.2 chain profile and links a lot to BT-01", async () => {
+  test.skip(PHASE !== "chainlots");
+  await withProfile(PROFILE, async (page) => {
+    await openApp(page);
+    const open = await dump(page);
+    save("dump-chainlots-open.json", open);
+    const log: string[] = [];
+    expectPreserved(load("dump-bm-end.json"), open, 50, log);
+    console.log("chainlots upgrade:\n  " + log.join("\n  "));
+
+    const bt01 = idOf<{ id: string; label?: string }>(open.stores.batches, (b) => b.label === "BT-01");
+    await createSupplier(page, "Example Wax Co");
+    await createLot(page, { material: WE5.wax, supplier: "Example Wax Co", code: "LOT-CH-001" });
+    await openBatch(page, bt01, "BT-01");
+    await setBatchLot(page, WE5.wax, "LOT-CH-001");
+    await saveBatchChanges(page);
+    await openBatches(page, "?q=LOT-CH-001");
+    await expect(batchRows(page)).toHaveCount(1, { timeout: SLOW });
+    await expect(batchRows(page).first()).toContainText("BT-01");
+
+    const end = await dump(page);
+    expect(end.stores.suppliers).toHaveLength(1);
+    expect(end.stores.materialLots).toHaveLength(1);
+    for (const store of ["curePlans", "productionPlans", "burnSessions", "burnPhotos", "formulaVersions", "measurements"]) {
+      expect(end.stores[store], store).toEqual(open.stores[store]);
+    }
+    save("dump-chainlots-end.json", end);
+    const { backup } = await exportTo(page, "chainlots-backup.json");
+    expect(backup.formatVersion).toBe(5);
+    expect(backup.counts).toMatchObject({ batches: 3, suppliers: 1, materialLots: 1, burnPhotos: 2 });
+    console.log("chainlots end", JSON.stringify(counts(end)));
+  });
+});
+
+test("chainfix: CandleFix build keeps the chain profile and records an investigation and an experiment", async () => {
+  test.skip(PHASE !== "chainfix");
+  await withProfile(PROFILE, async (page) => {
+    await openApp(page);
+    const open = await dump(page);
+    save("dump-chainfix-open.json", open);
+    const log: string[] = [];
+    expectPreserved(load("dump-chainlots-end.json"), open, 60, log);
+    console.log("chainfix upgrade:\n  " + log.join("\n  "));
+
+    const bt01 = idOf<{ id: string; label?: string }>(open.stores.batches, (b) => b.label === "BT-01");
+    const bt02 = idOf<{ id: string; label?: string }>(open.stores.batches, (b) => b.label === "BT-02");
+    const investigationId = await recordInvestigation(page, bt01, {
+      date: isoOffset(0),
+      title: "Chain tunnel",
+      issues: ["tunneling"],
+      notes: "Made-up observation for the chain check.",
+      checks: [{ itemId: "tunneling.first-burn-length", note: "Generated note" }],
+      hypotheses: [{ text: "Generated chain hypothesis" }],
+    });
+    await addInvestigationPhotos(page, 1);
+    await createSession(page, bt02, {
+      date: isoOffset(0),
+      label: "Chain follow-up burn",
+      candles: [{ label: "B", wickText: "Generated wick 2", burns: [{ minutes: "180", before: "250.00", after: "240.00" }] }],
+    });
+    await createExperiment(page, investigationId, {
+      hypothesis: 1,
+      batchTitle: "BT-02",
+      burnTests: ["Chain follow-up burn"],
+      change: "Generated chain change",
+    });
+
+    const end = await dump(page);
+    expect(end.stores.investigations).toHaveLength(1);
+    expect(end.stores.investigationPhotos).toHaveLength(1);
+    expect(end.stores.correctiveExperiments).toHaveLength(1);
+    for (const store of ["curePlans", "productionPlans", "burnPhotos", "suppliers", "materialLots", "formulaVersions"]) {
+      expect(end.stores[store], store).toEqual(open.stores[store]);
+    }
+    save("dump-chainfix-end.json", end);
+    const { backup } = await exportTo(page, "chainfix-backup.json");
+    expect(backup.formatVersion).toBe(6);
+    expect(backup.counts).toMatchObject({ batches: 3, burnSessions: 2, investigations: 1, correctiveExperiments: 1 });
+    console.log("chainfix end", JSON.stringify(counts(end)));
+  });
+});
+
+test("trace7: this build keeps the chain profile at schema 7, adds a cost sheet and shows the whole batch record", async () => {
+  test.skip(PHASE !== "trace7");
+  await withProfile(PROFILE, async (page) => {
+    await openApp(page);
+    const open = await dump(page);
+    save("dump-trace7-open.json", open);
+    const log: string[] = [];
+    expectPreserved(load("dump-chainfix-end.json"), open, FINAL_IDB_VERSION, log);
+    console.log("trace7 upgrade:\n  " + log.join("\n  "));
+
+    const bt01 = idOf<{ id: string; label?: string }>(open.stores.batches, (b) => b.label === "BT-01");
+    const bt02 = idOf<{ id: string; label?: string }>(open.stores.batches, (b) => b.label === "BT-02");
+    await setDefaultPrice(page, WE5.wax, "180.00");
+    await recordPurchase(page, "LOT-CH-001", { paid: "3600.00", quantity: "20", unit: "kg" });
+    await setBatchCounts(page, bt01, "BT-01", "6", "5");
+    await createSheetFromBatch(page, bt01, { title: "Chain cost sheet" });
+    await saveSheet(page);
+    await backToSheet(page);
+
+    // The whole record of BT-01 (made from version 1 by the v0.2 BatchTrace build) and of its follow-up batch.
+    await expectRecord(page, bt01, ["BT-01", "LOT-CH-001", "Example Wax Co", "Chain burn", "Chain tunnel", "Generated chain hypothesis", "Generated chain change", "Chain cost sheet"]);
+    await expectRecord(page, bt02, ["BT-02", "Chain follow-up burn", "Chain tunnel"]);
+
+    const end = await dump(page);
+    expect(end.stores.costSheets).toHaveLength(1);
+    for (const store of ["burnSessions", "burnPhotos", "investigations", "investigationPhotos", "correctiveExperiments", "curePlans", "productionPlans", "formulaVersions"]) {
+      expect(end.stores[store], store).toEqual(open.stores[store]);
+    }
+    save("dump-trace7-end.json", end);
+    const { backup } = await exportTo(page, "trace7-backup.json");
+    expect(backup.formatVersion).toBe(7);
+    expect(backup.counts).toMatchObject({ batches: 3, burnPhotos: 2, investigations: 1, correctiveExperiments: 1, costSheets: 1 });
+    console.log("trace7 end", JSON.stringify(counts(end)));
+  });
+});
+
 for (const [phase, file, expected] of [
   ["restore01", "v01-backup.json", { materials: 4, formulas: 1, formulaVersions: 2, measurements: 1 }],
+  // v0.3 traceability: the format 2 file the BatchTrace build made in `bt`.
+  ["restore02", "bt-backup.json", { materials: 4, formulas: 1, formulaVersions: 2, measurements: 1, batches: 2 }],
   [
     "restore03",
     "cp-backup.json",
@@ -714,6 +865,23 @@ for (const [phase, file, expected] of [
     "restore07",
     "cost7-backup.json",
     { batches: 1, burnSessions: 1, burnPhotos: 1, investigations: 1, investigationPhotos: 1, costSheets: 1 },
+  ],
+  // v0.3 traceability: the format 5, 6 and 7 files the one chain profile made in
+  // `chainlots`, `chainfix` and `trace7`.
+  [
+    "restore05ch",
+    "chainlots-backup.json",
+    { batches: 3, curePlans: 1, productionPlans: 1, burnSessions: 1, burnPhotos: 2, suppliers: 1, materialLots: 1 },
+  ],
+  [
+    "restore06ch",
+    "chainfix-backup.json",
+    { batches: 3, burnSessions: 2, burnPhotos: 2, investigations: 1, investigationPhotos: 1, correctiveExperiments: 1, costSheets: 0 },
+  ],
+  [
+    "restore07ch",
+    "trace7-backup.json",
+    { batches: 3, burnSessions: 2, burnPhotos: 2, investigations: 1, investigationPhotos: 1, correctiveExperiments: 1, costSheets: 1 },
   ],
 ] as const) {
   test(`${phase}: the final build restores ${file} into a fresh profile`, async () => {
@@ -764,6 +932,21 @@ for (const [phase, file, expected] of [
           .map((p) => p.bytes.sha256)
           .sort();
         expect(deviceShas, "photo bytes match their SHA-256").toEqual(fileShas);
+      }
+      // v0.3 traceability: every labelled batch's record opens on the final build.
+      for (const batch of after.stores.batches as { id: string; label?: string }[]) {
+        if (!batch.label) continue;
+        await page.goto(`/batches/${batch.id}/record`);
+        await expect(page.getByText(batch.label).first()).toBeVisible({ timeout: SLOW });
+      }
+      if (phase === "restore07ch") {
+        // The record restored from the chain's format 7 file reads as it did on the device that made it.
+        const bt01 = (after.stores.batches as { id: string; label?: string }[]).find((b) => b.label === "BT-01")!;
+        await expectRecord(page, bt01.id, ["BT-01", "LOT-CH-001", "Example Wax Co", "Chain burn", "Chain tunnel", "Generated chain hypothesis", "Generated chain change", "Chain cost sheet"]);
+        for (const store of DATA_STORES) {
+          if (store === "burnPhotos" || store === "investigationPhotos") continue;
+          expect(after.stores[store], store).toEqual(source.data[store] ?? []);
+        }
       }
       if (phase === "restore07" || phase === "restore06c") {
         // Every record in the file is on the device exactly as written, prices, counts and sheets included.

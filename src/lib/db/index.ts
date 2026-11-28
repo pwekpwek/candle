@@ -1,5 +1,6 @@
 import { createBatchesRepo } from "./batches";
 import { createBatchTraceRepo } from "./batch-trace";
+import { createBatchRecordRepo } from "./batch-record";
 import { createMaterialLotsRepo } from "./material-lots";
 import { createSuppliersRepo } from "./suppliers";
 import { createBurnPhotosRepo } from "./burn-photos";
@@ -47,6 +48,7 @@ export function createDataLayer(db: CandleDatabase, options: DataLayerOptions = 
     suppliers: createSuppliersRepo(db, now, newId),
     materialLots: createMaterialLotsRepo(db, now, newId),
     batchTrace: createBatchTraceRepo(db),
+    batchRecord: createBatchRecordRepo(db),
     investigations: createInvestigationsRepo(db, now, newId),
     investigationPhotos: createInvestigationPhotosRepo(db, now),
     correctiveExperiments: createCorrectiveExperimentsRepo(db, now),

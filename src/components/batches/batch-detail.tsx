@@ -174,9 +174,14 @@ function DetailBody({
           </>
         }
         action={
-          <Button variant="outline" onClick={() => setConfirming(true)}>
-            {B.deleteBatch}
-          </Button>
+          <>
+            <Button asChild variant="outline" className="pointer-coarse:min-h-11">
+              <Link href={`${here}/record`}>{MESSAGES.batchRecord.linkLabel}</Link>
+            </Button>
+            <Button variant="outline" onClick={() => setConfirming(true)}>
+              {B.deleteBatch}
+            </Button>
+          </>
         }
       />
 

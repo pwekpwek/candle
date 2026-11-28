@@ -10,6 +10,7 @@ import type {
   FormulaVersion,
   InvestigationPhotoBackup,
 } from "@/lib/types";
+import { entriesSharingBatch } from "@/lib/schedule/shared-batches";
 import { canonicalJson } from "./canonical";
 import { restoreProblems } from "./integrity";
 import { photoIdentity } from "./photos";
@@ -213,6 +214,7 @@ function planReplace(
     ),
     expectedCounts: { ...fileCounts },
     burnChecks: burnChecksAfter(data.batches, data.burnSessions),
+    entryChecks: { sharedBatches: entriesSharingBatch(data.productionPlans).size },
     basis: { envelope, device: structuredClone(device) },
     // Restore integrity: nothing on the device stays, so every parent must be in the file.
     problems: restoreProblems(device, data, true),
@@ -521,6 +523,7 @@ export const planRestore: PlanRestore = (envelope, device, options) => {
       after(device.batches, puts.batches),
       after(device.burnSessions, puts.burnSessions),
     ),
+    entryChecks: { sharedBatches: entriesSharingBatch(after(device.productionPlans, puts.productionPlans)).size },
     // The stale check in applyRestore re-plans against this (contract).
     basis: { envelope, device: structuredClone(device) },
     // Restore integrity: device parents stay, so they count; only new breaks are listed.

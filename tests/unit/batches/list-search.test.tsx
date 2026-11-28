@@ -281,6 +281,47 @@ describe("batch list", () => {
     });
   });
 
+  it("keeps a typed date as a draft: partial years stay out of the URL, a full date and clearing go in", async () => {
+    await seedBatches();
+    await renderList();
+    const from = screen.getByLabelText(T.fromLabel) as HTMLInputElement;
+    // Chromium reports valid but partial dates while the year is typed.
+    for (const partial of ["0002-11-22", "0020-11-22", "0202-11-22"]) {
+      fireEvent.change(from, { target: { value: partial } });
+      expect(from.value).toBe(partial);
+    }
+    expect(nav.replace).not.toHaveBeenCalled();
+    fireEvent.change(from, { target: { value: "2026-11-22" } });
+    expect(nav.replace).toHaveBeenCalledTimes(1);
+    expect(nav.replace).toHaveBeenLastCalledWith("/batches?from=2026-11-22", { scroll: false });
+    expect(from.value).toBe("2026-11-22");
+    // A partial draft is not written on its own, and clearing a field the URL has set goes in.
+    cleanup();
+    nav.replace.mockClear();
+    await renderList("from=2026-11-22");
+    const set = screen.getByLabelText(T.fromLabel) as HTMLInputElement;
+    fireEvent.change(set, { target: { value: "0002-11-22" } });
+    expect(nav.replace).not.toHaveBeenCalled();
+    fireEvent.change(set, { target: { value: "" } });
+    expect(nav.replace).toHaveBeenLastCalledWith("/batches", { scroll: false });
+  });
+
+  it("follows the URL when it changes from elsewhere", async () => {
+    await seedBatches();
+    nav.search = "from=2026-11-01&to=2026-11-07";
+    const { rerender } = render(<BatchList />);
+    await screen.findByLabelText(T.searchLabel);
+    const from = screen.getByLabelText(T.fromLabel) as HTMLInputElement;
+    const to = screen.getByLabelText(T.toLabel) as HTMLInputElement;
+    expect(from.value).toBe("2026-11-01");
+    fireEvent.change(from, { target: { value: "0202-11-01" } });
+    expect(from.value).toBe("0202-11-01");
+    nav.search = "";
+    rerender(<BatchList />);
+    expect(from.value).toBe("");
+    expect(to.value).toBe("");
+  });
+
   it("keeps the other parts of the URL when one filter changes", async () => {
     const { t } = await seedBatches();
     await renderList(`q=run&lot=${t.waxLot1.id}`);

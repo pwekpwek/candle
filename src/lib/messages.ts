@@ -1033,6 +1033,37 @@ export const MESSAGES = {
     planDeleteConfirm: "Delete entry",
     planDeleteKeep: "Keep entry",
     planDeleteFailed: "The entry was not deleted. Try again.",
+    // WRITTEN HERE (v0.3 traceability, L-1)
+    sharedBatchRowNote: "Another planned entry also names this batch.",
+    // WRITTEN HERE (v0.3 traceability, L-1)
+    sharedBatchOpenEntry: "Open entry",
+    // WRITTEN HERE (v0.3 traceability, L-1)
+    sharedBatchHeading: "Another planned entry names this batch",
+    // WRITTEN HERE (v0.3 traceability, L-1)
+    sharedBatchBody: (n: number) =>
+      n === 1
+        ? "This entry and one other planned entry both name the same batch. Nothing has been changed. You can choose which entry keeps the batch."
+        : `This entry and ${n} other planned entries all name the same batch. Nothing has been changed. You can choose which entry keeps the batch.`,
+    // WRITTEN HERE (v0.3 traceability, L-1)
+    sharedBatchOtherEntry: (date: string, label: string | null) => (label ? `${date} · ${label}` : date),
+    // WRITTEN HERE (v0.3 traceability, L-1)
+    sharedBatchRelease: "Keep the batch on the other entry",
+    // WRITTEN HERE (v0.3 traceability, L-1)
+    sharedBatchReleaseTitle: "Keep the batch on the other entry?",
+    // WRITTEN HERE (v0.3 traceability, L-1)
+    sharedBatchReleaseBody:
+      "This entry becomes open again, with no batch. The batch and the other entry are not changed.",
+    // WRITTEN HERE (v0.3 traceability, L-1)
+    sharedBatchReleaseConfirm: "Make this entry open",
+    // WRITTEN HERE (v0.3 traceability, L-1)
+    sharedBatchReleaseKeep: "Cancel",
+    // WRITTEN HERE (v0.3 traceability, L-1)
+    sharedBatchReleased: "This entry is open again. The batch stays on the other entry.",
+    // WRITTEN HERE (v0.3 traceability, L-1)
+    sharedBatchReleaseFailed: "The entry was not changed. Try again.",
+    // WRITTEN HERE (v0.3 traceability, L-1)
+    sharedBatchReleaseRefused:
+      "The entry was not changed. No other entry names this batch any more, so this one keeps it.",
     planNotFoundTitle: "Planned production not found",
     planNotFoundBody:
       "It may have been deleted, or the link may be wrong. Your formulas and batches are not affected.",
@@ -1527,6 +1558,9 @@ export const MESSAGES = {
     // WRITTEN HERE (v0.2 integration QA)
     previewSharedPlannedTests: (n: number) =>
       `${countOf(n, "planned burn test")} will be linked to more than one burn test. Open those burn tests to choose which one stays linked.`,
+    // WRITTEN HERE (v0.3 traceability, L-1)
+    previewSharedBatches: (n: number) =>
+      `${countOf(n, "batch", "batches")} will be named by more than one planned entry. The restore keeps ${n === 1 ? "it as it is" : "them as they are"}; you can choose which entry keeps ${n === 1 ? "the batch" : "each batch"} from the Schedule page.`,
     replaceTitle: "Replace everything on this device?",
     replaceAffects: (counts: BackupCounts) => {
       const list = countsList(counts);
@@ -1638,12 +1672,136 @@ export const MESSAGES = {
     lotReceived: "Lot received",
     curePlan: "Cure plan",
     burnTests: "Burn tests",
+    // WRITTEN HERE (v0.3 traceability): the three columns after "Burn tests".
+    investigations: "Investigations",
+    latestCostPerSellable: "Latest cost per sellable candle (PHP)",
+    latestCostComplete: "Latest cost sheet complete",
     componentWax: "Wax",
     componentOil: "Fragrance oil",
     componentWick: "Wick",
     componentVessel: "Vessel",
     yes: "Yes",
     no: "No",
+  },
+
+  /**
+   * The batch record page and its printable report (v0.3 traceability).
+   * WRITTEN HERE (v0.3 traceability): for owner review. The maker's own
+   * records as saved; nothing here rates, certifies or judges.
+   */
+  batchRecord: {
+    /** The link on the batch page and on each row of the Batches list. */
+    linkLabel: "Batch record",
+    pageTitle: (batch: string) => `Batch record: ${batch}`,
+    loadingTitle: "Batch record",
+    loading: "Loading the batch record…",
+    loadFailed: "The batch record could not be loaded. Your data is still on this device.",
+    tryAgain: "Try again",
+    backToBatch: "Back to the batch",
+    backToRecord: "Back to the batch record",
+    printableReport: "Printable report",
+    opensRecordNote: "Everything recorded about this batch. Recorded values are shown as they were saved.",
+
+    // Report
+    reportTitle: "Batch record",
+    reportPrepared: (date: string) => `Prepared on ${date}`,
+    reportStatement:
+      "These are the maker's own records from this device. They certify nothing and make no claim about quality or standards.",
+
+    // Header facts
+    factBatch: "Batch",
+    factProduced: "Production date",
+    factFormula: "Formula",
+    factVersion: "Version",
+    factCandles: "Candles",
+    factsLabel: "Batch details",
+
+    // Version and weights
+    versionHeading: "Version and weights",
+    versionNote:
+      "Names, lots and suppliers are shown as they were recorded. A “Now reads as” line shows what your library says today.",
+    versionCaption: (formula: string, version: number) => `Components of ${formula}, version ${version}`,
+    weightsLabel: "Components and weights",
+    colKind: "Kind",
+    colMaterial: "Material",
+    colPlanned: "Planned (g)",
+    colMeasured: "Measured (g)",
+    colLot: "Lot code",
+    colSupplier: "Supplier",
+    notWeighed: "Not weighed",
+    noLot: "No lot recorded",
+    noSupplier: "No supplier recorded",
+    notApplicable: "—",
+    nowReadsAs: (text: string) => `Now reads as: ${text}`,
+    nowMissing: "Now: missing",
+    nowNoSupplier: "Now: no supplier",
+    strayLots: (list: string) =>
+      `Lots recorded on this batch for parts that are not in this version: ${list}.`,
+
+    // Cure plan and planned production
+    cureHeading: "Cure plan",
+    cureNone: "No cure plan for this batch.",
+    cureDatesLabel: "Cure plan dates",
+    milestoneDue: (date: string) => `Due ${date}`,
+    milestoneNotDone: "Not marked done",
+    plannedHeading: "Planned production entry",
+    plannedNone: "No planned production entry names this batch.",
+    plannedEntry: (date: string, label: string | null) => (label ? `${date}, ${label}` : date),
+
+    // Burn tests
+    burnHeading: "Burn tests",
+    burnNone: "No burn tests recorded for this batch.",
+    burnTestDate: "Test date",
+    burnOpen: "Open burn test",
+    burnOpenFor: (title: string) => `Open burn test ${title}`,
+    candleHeading: (n: number, label: string) => `Candle ${n}: ${label}`,
+    burnsLabel: (label: string) => `Burns of ${label}`,
+    photosHeading: "Photos",
+
+    // Investigations
+    investigationsHeading: "Investigations",
+    investigationsNone: "No investigations recorded for this batch.",
+    investigationOpen: "Open investigation",
+    investigationOpenFor: (title: string) => `Open investigation ${title}`,
+    observedHeading: "What was observed",
+    issuesLabel: "Issues",
+    notesLabel: "Notes",
+    noNotes: "No notes.",
+    checksHeading: "Things to check, ticked",
+    checksNone: "Nothing ticked or noted.",
+    checkNote: (note: string) => `Note: ${note}`,
+    hypothesesHeading: "Hypotheses: the maker's ideas, not findings",
+    hypothesesNone: "No hypotheses written.",
+    hypothesisHeading: (n: number) => `Hypothesis ${n}`,
+    experimentsHeading: "Corrective experiments",
+    experimentsNone: "No corrective experiments.",
+    experimentChange: "What changed",
+    experimentNoChange: "Not written down",
+    experimentBatch: "Follow-up batch",
+    experimentBatchGone: "No longer on this device",
+    experimentBatchRecord: (batch: string) => `Batch record for ${batch}`,
+    experimentBurnTests: "Burn tests listed",
+    experimentNoBurnTests: "No burn tests listed",
+    experimentNotes: "Notes",
+
+    // This batch as a follow-up
+    followUpHeading: "This batch as a follow-up",
+    followUpNone: "This batch is not the follow-up batch of any experiment.",
+    followUpIntro: "Follow-up batch for an investigation of",
+    followUpBatchGone: "a batch that is no longer on this device",
+    followUpInvestigation: "Investigation",
+    followUpChange: "What changed",
+    followUpBatchRecord: (batch: string) => `Batch record for ${batch}`,
+
+    // Cost sheets
+    costHeading: "Cost sheets",
+    costNone: "No cost sheets based on this batch.",
+    costSavedOn: (date: string) => `As saved on ${date}`,
+    costBatchTotal: "Batch total",
+    costPerSellable: "Cost per sellable candle",
+    costIncomplete: (n: number) => `Incomplete: ${n} material ${n === 1 ? "price" : "prices"} missing`,
+    costOpen: "Open cost sheet",
+    costOpenFor: (title: string) => `Open cost sheet ${title}`,
   },
 
   /** Photos of a burn session (v0.2 BurnMatrix). WRITTEN HERE (v0.2 BurnMatrix): for owner review. */

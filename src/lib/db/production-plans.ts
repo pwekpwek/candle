@@ -6,7 +6,7 @@ import type {
   ProductionPlanListItem,
   ProductionPlansRepo,
 } from "./contract";
-import { guard, notFound, parseRecord } from "./errors";
+import { DataError, guard, notFound, parseRecord } from "./errors";
 import { bumpChangeCounter } from "./meta";
 
 /** Earliest planned date first, then oldest created, then id (stable). */
@@ -49,6 +49,15 @@ export async function joinProductionPlans(
   const versions = await db.formulaVersions.bulkGet(versionIds);
   const formulas = await db.formulas.bulkGet(formulaIds);
   const batches = await db.batches.bulkGet(batchIds);
+  // L-1: every entry naming one of these batches, not only the ones passed in.
+  const naming = batchIds.length === 0 ? [] : await db.productionPlans.where("batchId").anyOf(batchIds).toArray();
+  const entriesByBatch = new Map<string, ProductionPlan[]>();
+  for (const entry of naming.sort(productionPlanOrder)) {
+    const key = entry.batchId as string;
+    const list = entriesByBatch.get(key) ?? [];
+    list.push(entry);
+    entriesByBatch.set(key, list);
+  }
   const versionById = new Map(
     versions.filter((v): v is FormulaVersion => v !== undefined).map((v) => [v.id, v]),
   );
@@ -64,7 +73,11 @@ export async function joinProductionPlans(
     const formula = formulaById.get(plan.formulaId);
     if (!version || !formula) continue;
     const batch = plan.batchId === null ? null : (batchById.get(plan.batchId) ?? null);
-    items.push({ plan, formula, version, batch });
+    const sharesBatchWith =
+      plan.batchId === null
+        ? []
+        : (entriesByBatch.get(plan.batchId) ?? []).filter((other) => other.id !== plan.id).map((other) => other.id);
+    items.push({ plan, formula, version, batch, sharesBatchWith });
   }
   return items;
 }
@@ -145,6 +158,29 @@ export function createProductionPlansRepo(db: CandleDatabase, now: () => string)
               createdAt: existing.createdAt,
               updatedAt: now(),
             },
+            "production plan",
+          );
+          await db.productionPlans.put(plan);
+          await bumpChangeCounter(db);
+          return plan;
+        }),
+      ),
+
+    releaseBatch: (id) =>
+      guard(() =>
+        db.transaction("rw", [db.productionPlans, db.meta], async () => {
+          const existing = await db.productionPlans.get(id);
+          if (!existing) throw notFound("Production plan", id);
+          if (existing.batchId === null) {
+            throw new DataError("invalid", `Production plan ${id} has no batch.`);
+          }
+          const naming = await db.productionPlans.where("batchId").equals(existing.batchId).count();
+          if (naming < 2) {
+            throw new DataError("invalid", `Production plan ${id} is the only entry for its batch.`);
+          }
+          const plan = parseRecord(
+            ProductionPlanSchema,
+            { ...existing, batchId: null, updatedAt: now() },
             "production plan",
           );
           await db.productionPlans.put(plan);

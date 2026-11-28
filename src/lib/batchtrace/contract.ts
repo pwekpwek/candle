@@ -119,13 +119,20 @@ export type FilterBatches = (
  * has them. Columns, in order (docs/v0.3-lots.md, "CSV export"):
  *   Batch, Batch ID, Production date, Formula, Version, Component, Material,
  *   Planned (g), Measured (g), Lot code, Supplier, Lot received, Cure plan,
- *   Burn tests.
+ *   Burn tests, Investigations, Latest cost per sellable candle (PHP),
+ *   Latest cost sheet complete.
  * Planned is the version's stored target at the version's precision
  * (formatWeight from @/lib/gramguard); Measured is the batch entry at 0.01 g;
  * both blank for the wick and vessel and when not entered. Lot code and
  * Supplier are the batch's recorded snapshot. Lot received is the lot's
  * current receivedOn. Cure plan is "Yes"/"No" from MESSAGES.batchCsv; Burn
- * tests is the count. With no items, the file is the BOM and the header row.
+ * tests and Investigations are counts. The last two come from
+ * `item.latestCostSheet` (same value on every row of a batch): cost per
+ * sellable candle from `calculateCost(sheet).perSellable`, rounded half up to
+ * centavos, written as a plain decimal ("216.11": no peso sign, no thousands
+ * separator), and "Yes"/"No" for whether the sheet is complete. Both are
+ * empty when there is no sheet; the cost is also empty when sellable is 0.
+ * With no items, the file is the BOM and the header row.
  */
 export type BuildBatchCsv = (items: readonly BatchTraceItem[]) => string;
 
