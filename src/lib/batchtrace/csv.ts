@@ -2,6 +2,7 @@
  * Batch CSV export (v0.3): RFC 4180, CRLF, UTF-8 BOM. See ./contract.ts.
  */
 import type { BatchTraceItem } from "@/lib/db/contract";
+import { calculateCost, roundCentavos } from "@/lib/cost";
 import { formatWeight } from "@/lib/gramguard";
 import { MESSAGES } from "@/lib/messages";
 import type { BatchCsvFileName, BuildBatchCsv } from "./contract";
@@ -24,6 +25,9 @@ const HEADERS = [
   M.lotReceived,
   M.curePlan,
   M.burnTests,
+  M.investigations,
+  M.latestCostPerSellable,
+  M.latestCostComplete,
 ];
 
 /** RFC 4180 quoting. */
@@ -36,6 +40,22 @@ function textCell(value: string | undefined | null): string {
   if (value === undefined || value === null || value === "") return "";
   const guarded = /^[=+\-@\t\r]/.test(value) ? `'${value}` : value;
   return quote(guarded);
+}
+
+/** Whole centavos as a plain decimal: 21611 -> "216.11". No peso sign, no separators. */
+function pesoDecimal(centavos: number): string {
+  const negative = centavos < 0;
+  const abs = Math.abs(centavos);
+  const cents = String(abs % 100).padStart(2, "0");
+  return `${negative ? "-" : ""}${Math.floor(abs / 100)}.${cents}`;
+}
+
+/** The latest cost sheet's figures as the two cost columns. Blank without a sheet; no cost when 0 sellable. */
+function costCells(sheet: BatchTraceItem["latestCostSheet"]): [string, string] {
+  if (!sheet) return ["", ""];
+  const result = calculateCost(sheet);
+  const cost = result.perSellable === null ? "" : pesoDecimal(Number(roundCentavos(result.perSellable)));
+  return [cost, result.complete ? M.yes : M.no];
 }
 
 type Row = {
@@ -102,7 +122,12 @@ export const buildBatchCsv: BuildBatchCsv = (items) => {
       textCell(formula.name),
       String(version.number),
     ];
-    const tail = [item.hasCurePlan ? M.yes : M.no, String(item.burnTestCount)];
+    const tail = [
+      item.hasCurePlan ? M.yes : M.no,
+      String(item.burnTestCount),
+      String(item.investigationCount),
+      ...costCells(item.latestCostSheet),
+    ];
 
     for (const row of rows) {
       lines.push(

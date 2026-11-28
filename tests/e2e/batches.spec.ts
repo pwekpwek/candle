@@ -510,7 +510,7 @@ test("a v0.1 backup restores and batches can be made from it", async ({ browser 
     await expect(rows).toHaveCount(1, { timeout: SLOW });
     await expect(rows.first()).toContainText("OLD-1");
     await expect(rows.first()).toContainText("Nov 16, 2026");
-    await expect(rows.first().getByRole("link")).toHaveAttribute("href", `/batches/${id}`);
+    await expect(rows.first().getByRole("link").first()).toHaveAttribute("href", `/batches/${id}`);
   } finally {
     await ctx.close();
   }

@@ -787,6 +787,9 @@ test.describe.serial("search, filters, URL state and CSV on /batches", () => {
       "lotReceived",
       "curePlan",
       "burnTests",
+      "investigations",
+      "latestCostPerSellable",
+      "latestCostComplete",
     ].map((k) => MESSAGES.batchCsv[k as keyof typeof MESSAGES.batchCsv] as string);
 
     async function exportCsv() {
@@ -824,7 +827,7 @@ test.describe.serial("search, filters, URL state and CSV on /batches", () => {
     expect(d[0][10]).toBe(SUPPLIER_B);
     expect(d[1][9]).toBe("");
     expect(d[1][10]).toBe("");
-    expect(d.map((r) => r.slice(12))).toEqual([["No", "0"], ["No", "0"]]);
+    expect(d.map((r) => r.slice(12))).toEqual([["No", "0", "0", "", ""], ["No", "0", "0", "", ""]]);
     const b = body.filter((r) => r[0] === "SRCH-B");
     expect(b.map((r) => r[5])).toEqual(["Wax", "Fragrance oil", "Fragrance oil", "Fragrance oil", "Wick"]);
     expect(b.map((r) => r[6])).toEqual([WE5.wax, "Lavender", "Vanilla", "Cedar", WICK]);

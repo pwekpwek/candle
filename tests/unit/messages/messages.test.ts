@@ -890,6 +890,25 @@ const MESSAGE_SAMPLES: Record<string, unknown[]> = {
   "candleFixCompare.observedOn": ["Nov 18, 2026"],
   "candleFixCompare.photoCount": [3],
   "candleFixCompare.experimentCount": [1],
+  // ── v0.3 traceability: the batch record page and its printable report. ──
+  "batchRecord.pageTitle": ["Batch 3F2A91C0"],
+  "batchRecord.reportPrepared": ["Nov 18, 2026"],
+  "batchRecord.versionCaption": ["Lavender", 2],
+  "batchRecord.nowReadsAs": ["Soy wax 464"],
+  "batchRecord.strayLots": ["LOT-TEST-001"],
+  "batchRecord.milestoneDue": ["Dec 2, 2026"],
+  "batchRecord.plannedEntry": ["Dec 2, 2026", "Lavender run"],
+  "batchRecord.burnOpenFor": ["Burn test A"],
+  "batchRecord.candleHeading": [1, "A"],
+  "batchRecord.burnsLabel": ["A"],
+  "batchRecord.investigationOpenFor": ["Frosting"],
+  "batchRecord.checkNote": ["Poured at 60 C"],
+  "batchRecord.hypothesisHeading": [2],
+  "batchRecord.experimentBatchRecord": ["Batch 3F2A91C0"],
+  "batchRecord.followUpBatchRecord": ["Batch 3F2A91C0"],
+  "batchRecord.costSavedOn": ["Nov 18, 2026"],
+  "batchRecord.costIncomplete": [2],
+  "batchRecord.costOpenFor": ["Price list sheet"],
 };
 
 /**
@@ -1038,7 +1057,7 @@ const CANDLEFIX_WORDS =
 
 describe("wording scan: CandleFix sections make no judgement and name no cause", () => {
   it("every CandleFix section exists and no string contains a judgement or diagnosis word", () => {
-    const sections = ["candleFix", "candleFixPhotos", "candleFixExperiments", "candleFixCompare", "candleFixChecks"] as const;
+    const sections = ["candleFix", "candleFixPhotos", "candleFixExperiments", "candleFixCompare", "candleFixChecks", "batchRecord"] as const;
     const strings: { path: string; text: string }[] = [];
     for (const section of sections) {
       const value = (MESSAGES as Record<string, unknown>)[section];
@@ -1066,7 +1085,7 @@ const COST_WORDS =
 describe("wording scan: TrueCandle Cost sections give no pricing advice", () => {
   it("the cost sections exist and no string contains a judgement or pricing-advice word", () => {
     const strings: { path: string; text: string }[] = [];
-    for (const section of ["cost", "costItems"] as const) {
+    for (const section of ["cost", "costItems", "batchRecord"] as const) {
       const value = (MESSAGES as Record<string, unknown>)[section];
       expect(value, `MESSAGES.${section}`).toBeDefined();
       collectStrings(value, section, strings);

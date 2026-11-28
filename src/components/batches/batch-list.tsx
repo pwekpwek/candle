@@ -285,6 +285,7 @@ function BatchRow({ item }: { item: BatchTraceItem }) {
       className="relative rounded-lg border border-border bg-card p-3 hover:bg-muted has-[a:focus-visible]:outline-2 has-[a:focus-visible]:outline-offset-2 has-[a:focus-visible]:outline-ring sm:px-4"
     >
       <Link
+        id={`batch-title-${batch.id}`}
         href={`/batches/${batch.id}`}
         className="flex min-h-11 items-center text-base font-semibold break-words text-foreground underline-offset-4 after:absolute after:inset-0 hover:underline"
       >
@@ -302,6 +303,15 @@ function BatchRow({ item }: { item: BatchTraceItem }) {
       {codes.length > 0 ? (
         <p className="truncate text-sm text-text-secondary">{B.rowLots(codes.join(", "))}</p>
       ) : null}
+      {/* Above the stretched title link (relative z-10), so it takes its own clicks. */}
+      <Link
+        href={`/batches/${batch.id}/record`}
+        aria-describedby={`batch-title-${batch.id}`}
+        data-testid="batch-record-link"
+        className="relative z-10 inline-flex min-h-11 items-center text-sm text-primary underline underline-offset-4"
+      >
+        {MESSAGES.batchRecord.linkLabel}
+      </Link>
     </li>
   );
 }
