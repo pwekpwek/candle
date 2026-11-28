@@ -53,6 +53,7 @@ import type {
   Formula,
   FixIssue,
   FormulaVersion,
+  Hypothesis,
   HypothesisStatus,
   Investigation,
   InvestigationPhoto,
@@ -938,6 +939,14 @@ export type BatchTraceItem = BatchListItem & {
   burnTestCount: number;
   /** In the batch's stored order. */
   lots: BatchTraceLot[];
+  /** v0.3 traceability: investigations of this batch, archived included. */
+  investigationCount: number;
+  /**
+   * v0.3 traceability: the batch's most recently made cost sheet (basis
+   * "batch"; latest `createdAt`, then id), or null when it has none. A
+   * snapshot: its figures are as saved, not recomputed from current prices.
+   */
+  latestCostSheet: CostSheet | null;
 };
 
 export type BatchTraceData = {
@@ -1137,6 +1146,121 @@ export type CostSheetsRepo = {
 
 // ───────────────────────────── The layer ─────────────────────────────
 
+// ───────────────────────────── Batch record (v0.3 traceability) ─────────────────────────────
+
+/**
+ * A "now reads as" hint: present only when the current record differs from
+ * what was recorded. Screens show the recorded value first and label a hint
+ * as "now reads as"; a hint never replaces the recorded value. `now: null`
+ * means the current record is missing (damaged data only) or, for a
+ * supplier, that the lot now has none.
+ */
+export type NowReadsAs<T> = { now: T | null };
+
+/** A lot recorded on the batch, as recorded and (as hints) as it reads now. */
+export type BatchRecordLot = {
+  /** The link as stored on the batch: lot id, code and supplier snapshots. */
+  link: BatchLot;
+  /** The lot as it is now, or null when it is missing (damaged data only). */
+  lot: MaterialLot | null;
+  /** The lot's supplier as it is now, or null. */
+  supplier: Supplier | null;
+  /** Present only when the lot's code now differs from `link.lotCode`. */
+  codeNow?: NowReadsAs<string>;
+  /** Present only when the lot's supplier name now differs from `link.supplierName`. */
+  supplierNow?: NowReadsAs<string>;
+};
+
+/** One component of the batch's exact version, with its weights and lot. */
+export type BatchRecordComponent = {
+  /** `batchLotSlot` form: "row:<componentId>", "wick" or "vessel". */
+  slot: string;
+  kind: MaterialType;
+  /** Wax and oil rows only. */
+  componentId: string | null;
+  materialId: string;
+  /** The material's name in the version's snapshot (as recorded). */
+  name: string;
+  /** Present only when the material's name now differs from the snapshot. */
+  nameNow?: NowReadsAs<string>;
+  /** Planned weight from the version's stored targets, mg. Null for the wick and vessel. */
+  plannedMg: number | null;
+  /** Weight entered on the batch, mg, or null when not weighed (always null for the wick and vessel). */
+  measuredMg: number | null;
+  /** The lot recorded for this component, or null when none was recorded. */
+  lot: BatchRecordLot | null;
+};
+
+export type BatchRecordBurnTest = {
+  session: BurnSession;
+  /** Oldest first, as the burn test page. */
+  photos: BurnPhoto[];
+};
+
+/** A corrective experiment that follows a hypothesis of an investigation of this batch. */
+export type BatchRecordExperiment = {
+  experiment: CorrectiveExperiment;
+  /** The hypothesis it follows, or null when missing (damaged data only). */
+  hypothesis: Hypothesis | null;
+  /** The follow-up batch, or null when missing (damaged data only). */
+  followUpBatch: Batch | null;
+  /** The listed burn tests of the follow-up batch that still exist, in the experiment's order. */
+  burnTests: BurnSession[];
+};
+
+export type BatchRecordInvestigation = {
+  investigation: Investigation;
+  /** Oldest first. */
+  photos: InvestigationPhoto[];
+  /** Oldest first. */
+  experiments: BatchRecordExperiment[];
+};
+
+/** This batch is the follow-up batch of an experiment on another batch's investigation. */
+export type BatchRecordFollowUpOf = {
+  experiment: CorrectiveExperiment;
+  investigation: Investigation | null;
+  hypothesis: Hypothesis | null;
+  /** The investigated batch, or null when missing (damaged data only). */
+  batch: Batch | null;
+};
+
+/**
+ * Everything recorded about one batch, read in one transaction (v0.3
+ * traceability). Read-only: nothing here is stored or changed. Snapshots are
+ * given as recorded; current values appear only as `NowReadsAs` hints.
+ */
+export type BatchRecord = {
+  batch: Batch;
+  /** The source formula as it is now (its name may have changed; it may be archived). */
+  formula: Formula;
+  /** The exact, write-once version the batch was made from. */
+  version: FormulaVersion;
+  /** The version's components in its order: waxes, oils, wick, vessel. */
+  components: BatchRecordComponent[];
+  /** Lots on the batch whose component is not in the version (damaged data only). */
+  strayLots: BatchRecordLot[];
+  curePlan: CurePlan | null;
+  /** Planned production entries that name this batch (normally 0 or 1; see L-1). */
+  plannedEntries: ProductionPlan[];
+  /** Oldest test date first, then oldest created, then id. */
+  burnTests: BatchRecordBurnTest[];
+  /** Oldest observation first, then oldest created, then id. */
+  investigations: BatchRecordInvestigation[];
+  /** Experiments on other batches' investigations whose follow-up batch is this batch, oldest first. */
+  followUpOf: BatchRecordFollowUpOf[];
+  /** Cost sheets based on this batch (basis "batch"), most recently made first. Snapshots. */
+  costSheets: CostSheet[];
+};
+
+export type BatchRecordRepo = {
+  /**
+   * One read-only transaction. Undefined when the batch does not exist, or
+   * when its formula or version is missing (damaged data only).
+   */
+  read(batchId: string): Promise<BatchRecord | undefined>;
+};
+
 export type DataLayer = {
   materials: MaterialsRepo;
   formulas: FormulasRepo;
@@ -1151,6 +1275,7 @@ export type DataLayer = {
   suppliers: SuppliersRepo;
   materialLots: MaterialLotsRepo;
   batchTrace: BatchTraceRepo;
+  batchRecord: BatchRecordRepo;
   investigations: InvestigationsRepo;
   investigationPhotos: InvestigationPhotosRepo;
   correctiveExperiments: CorrectiveExperimentsRepo;

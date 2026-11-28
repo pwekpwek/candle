@@ -1,4 +1,5 @@
-import type { Batch, Formula, FormulaVersion, Material } from "@/lib/types";
+import type { Batch, CostSheet, Formula, FormulaVersion, Material } from "@/lib/types";
+import { costSheetRecentFirst } from "./batch-record";
 import type { BatchTraceItem, BatchTraceRepo, CandleDatabase } from "./contract";
 import { guard } from "./errors";
 import { lotOrder } from "./material-lots";
@@ -33,11 +34,13 @@ export function createBatchTraceRepo(db: CandleDatabase): BatchTraceRepo {
             db.materialLots,
             db.suppliers,
             db.materials,
+            db.investigations,
+            db.costSheets,
           ],
           async () => {
             const batches = (await db.batches.toArray()).sort(batchOrder);
             const versionIds = [...new Set(batches.map((batch) => batch.versionId))];
-            const [formulas, versions, planIds, sessions, lots, suppliers, materials] = await Promise.all([
+            const [formulas, versions, planIds, sessions, lots, suppliers, materials, investigationBatchIds, sheets] = await Promise.all([
               db.formulas.toArray(),
               db.formulaVersions.bulkGet(versionIds),
               db.curePlans.toCollection().primaryKeys(),
@@ -45,6 +48,9 @@ export function createBatchTraceRepo(db: CandleDatabase): BatchTraceRepo {
               db.materialLots.toArray(),
               db.suppliers.toArray(),
               db.materials.toArray(),
+              // v0.3 traceability: only the batch ids are needed for the count.
+              db.investigations.orderBy("batchId").keys(),
+              db.costSheets.toArray(),
             ]);
             const formulaById = new Map(formulas.map((formula) => [formula.id, formula]));
             const versionById = new Map(
@@ -54,6 +60,17 @@ export function createBatchTraceRepo(db: CandleDatabase): BatchTraceRepo {
             const burnCount = new Map<string, number>();
             for (const session of sessions) {
               burnCount.set(session.batchId, (burnCount.get(session.batchId) ?? 0) + 1);
+            }
+            const investigationCount = new Map<string, number>();
+            for (const key of investigationBatchIds) {
+              const id = String(key);
+              investigationCount.set(id, (investigationCount.get(id) ?? 0) + 1);
+            }
+            const latestSheet = new Map<string, CostSheet>();
+            for (const sheet of sheets) {
+              if (sheet.basis !== "batch" || sheet.batchId === null) continue;
+              const current = latestSheet.get(sheet.batchId);
+              if (!current || costSheetRecentFirst(sheet, current) < 0) latestSheet.set(sheet.batchId, sheet);
             }
             const lotById = new Map(lots.map((lot) => [lot.id, lot]));
             const supplierById = new Map(suppliers.map((supplier) => [supplier.id, supplier]));
@@ -70,6 +87,8 @@ export function createBatchTraceRepo(db: CandleDatabase): BatchTraceRepo {
                 version,
                 hasCurePlan: planned.has(batch.id),
                 burnTestCount: burnCount.get(batch.id) ?? 0,
+                investigationCount: investigationCount.get(batch.id) ?? 0,
+                latestCostSheet: latestSheet.get(batch.id) ?? null,
                 lots: (batch.lots ?? []).map((link) => {
                   const lot = lotById.get(link.lotId) ?? null;
                   const supplier =

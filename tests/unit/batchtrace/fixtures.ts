@@ -1,5 +1,5 @@
 import type { BatchTraceItem, BatchTraceLot } from "@/lib/db/contract";
-import type { Batch, BatchLot, Component, Formula, FormulaVersion, MaterialSnapshot } from "@/lib/types";
+import type { Batch, BatchLot, Component, CostSheet, Formula, FormulaVersion, MaterialSnapshot } from "@/lib/types";
 
 const NOW = "2026-01-01T00:00:00.000Z";
 
@@ -65,6 +65,8 @@ export function makeItem(o: {
   versionNumber?: number;
   hasCurePlan?: boolean;
   burnTestCount?: number;
+  investigationCount?: number;
+  latestCostSheet?: CostSheet | null;
   lots?: BatchTraceLot[];
   waxes?: Component[];
   oils?: Component[];
@@ -126,6 +128,8 @@ export function makeItem(o: {
     hasCurePlan: o.hasCurePlan ?? false,
     burnTestCount: o.burnTestCount ?? 0,
     lots: o.lots ?? [],
+    investigationCount: o.investigationCount ?? 0,
+    latestCostSheet: o.latestCostSheet ?? null,
   };
 }
 
