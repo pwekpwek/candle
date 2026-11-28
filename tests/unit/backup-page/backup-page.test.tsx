@@ -504,7 +504,7 @@ describe("restore, add to what is here (PRD-26)", () => {
     expect(await screen.findByText(GOOD_NAME)).toBeTruthy();
     expect(screen.getByText(B.previewSharedBatches(1))).toBeTruthy();
     expect(B.previewSharedBatches(2)).toBe(
-      "2 batches will be named by more than one planned entry. The restore keeps them as they are; you can choose which entry keeps each batch on the Schedule page.",
+      "2 batches will be named by more than one planned entry. The restore keeps them as they are; you can choose which entry keeps each batch from the Schedule page.",
     );
     expect(restoreButton().hasAttribute("disabled")).toBe(false);
     fireEvent.click(restoreButton());

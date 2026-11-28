@@ -1560,7 +1560,7 @@ export const MESSAGES = {
       `${countOf(n, "planned burn test")} will be linked to more than one burn test. Open those burn tests to choose which one stays linked.`,
     // WRITTEN HERE (v0.3 traceability, L-1)
     previewSharedBatches: (n: number) =>
-      `${countOf(n, "batch", "batches")} will be named by more than one planned entry. The restore keeps ${n === 1 ? "it as it is" : "them as they are"}; you can choose which entry keeps ${n === 1 ? "the batch" : "each batch"} on the Schedule page.`,
+      `${countOf(n, "batch", "batches")} will be named by more than one planned entry. The restore keeps ${n === 1 ? "it as it is" : "them as they are"}; you can choose which entry keeps ${n === 1 ? "the batch" : "each batch"} from the Schedule page.`,
     replaceTitle: "Replace everything on this device?",
     replaceAffects: (counts: BackupCounts) => {
       const list = countsList(counts);
@@ -1700,7 +1700,7 @@ export const MESSAGES = {
     backToBatch: "Back to the batch",
     backToRecord: "Back to the batch record",
     printableReport: "Printable report",
-    opensRecordNote: "Everything recorded about this batch, as it was saved.",
+    opensRecordNote: "Everything recorded about this batch. Recorded values are shown as they were saved.",
 
     // Report
     reportTitle: "Batch record",
@@ -1719,7 +1719,7 @@ export const MESSAGES = {
     // Version and weights
     versionHeading: "Version and weights",
     versionNote:
-      "Names, lots and suppliers are shown as they were recorded. A line that starts with Now reads as shows what your library says today.",
+      "Names, lots and suppliers are shown as they were recorded. A “Now reads as” line shows what your library says today.",
     versionCaption: (formula: string, version: number) => `Components of ${formula}, version ${version}`,
     weightsLabel: "Components and weights",
     colKind: "Kind",
@@ -1775,7 +1775,6 @@ export const MESSAGES = {
     hypothesisHeading: (n: number) => `Hypothesis ${n}`,
     experimentsHeading: "Corrective experiments",
     experimentsNone: "No corrective experiments.",
-    experimentFollowed: "Hypothesis followed",
     experimentChange: "What changed",
     experimentNoChange: "Not written down",
     experimentBatch: "Follow-up batch",
@@ -1791,7 +1790,6 @@ export const MESSAGES = {
     followUpIntro: "Follow-up batch for an investigation of",
     followUpBatchGone: "a batch that is no longer on this device",
     followUpInvestigation: "Investigation",
-    followUpHypothesis: "Hypothesis followed",
     followUpChange: "What changed",
     followUpBatchRecord: (batch: string) => `Batch record for ${batch}`,
 

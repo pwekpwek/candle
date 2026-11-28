@@ -725,6 +725,22 @@ test.describe.serial("search, filters, URL state and CSV on /batches", () => {
     await expect(clearFiltersButton(page)).toHaveCount(0);
   });
 
+  test("a date typed with the keyboard filters the list once the year is complete", async () => {
+    await openBatches(page);
+    const day = iso(-4);
+    const [y, m, d] = day.split("-");
+    const from = filterField(page, "from");
+    await from.focus();
+    // The en-US date field takes month, day, then a four-digit year.
+    await page.keyboard.type(`${m}${d}${y}`);
+    await expect(page).toHaveURL((u) => u.searchParams.get("from") === day, { timeout: SLOW });
+    await expect(from).toHaveValue(day);
+    await expectListed(["SRCH-C", "SRCH-D"]);
+    await clearFiltersButton(page).click();
+    await expect(from).toHaveValue("");
+    await expectListed(["SRCH-C", "SRCH-D", "SRCH-B", "SRCH-A"]);
+  });
+
   test("the URL carries the query, reload keeps it, and Back from a batch returns to the same list", async () => {
     await openBatches(page);
     await search(page, SUPPLIER_B);

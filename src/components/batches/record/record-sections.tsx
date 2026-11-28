@@ -432,7 +432,7 @@ function ExperimentItem({ e }: { e: BatchRecord["investigations"][number]["exper
       data-testid="record-experiment"
       className="grid gap-0.5 break-inside-avoid rounded-md border border-border p-2"
     >
-      <Labelled label={R.experimentFollowed}>{e.hypothesis ? e.hypothesis.text : X.hypothesisGone}</Labelled>
+      <Labelled label={CF.hypothesisLabel}>{e.hypothesis ? e.hypothesis.text : X.hypothesisGone}</Labelled>
       <Labelled label={R.experimentChange}>{e.experiment.change ?? R.experimentNoChange}</Labelled>
       <Labelled label={R.experimentBatch}>
         {e.followUpBatch ? (
@@ -605,7 +605,7 @@ export function FollowUpSection({ record }: { record: BatchRecord }) {
               {f.investigation ? (
                 <Labelled label={R.followUpInvestigation}>{investigationTitle(f.investigation)}</Labelled>
               ) : null}
-              <Labelled label={R.followUpHypothesis}>{f.hypothesis ? f.hypothesis.text : X.hypothesisGone}</Labelled>
+              <Labelled label={CF.hypothesisLabel}>{f.hypothesis ? f.hypothesis.text : X.hypothesisGone}</Labelled>
               <Labelled label={R.followUpChange}>{f.experiment.change ?? R.experimentNoChange}</Labelled>
             </li>
           ))}

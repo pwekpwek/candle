@@ -2,7 +2,7 @@
 
 import { useId, useMemo, useState, type ReactNode } from "react";
 import { SlidersHorizontalIcon } from "lucide-react";
-import { Field } from "@/components/common/field";
+import { Field, type FieldControlProps } from "@/components/common/field";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -10,6 +10,7 @@ import { MAX_QUERY_LENGTH } from "@/lib/batchtrace";
 import type { BatchQuery, YesNo } from "@/lib/batchtrace";
 import type { BatchTraceData } from "@/lib/db";
 import { MESSAGES } from "@/lib/messages";
+import { isLocalDate } from "@/lib/schedule";
 import { cn } from "@/lib/utils";
 
 const T = MESSAGES.batchTrace;
@@ -45,6 +46,56 @@ function useFilterOptions(data: BatchTraceData) {
     const supplierOptions: Option[] = data.suppliers.map((s) => ({ value: s.id, text: s.name }));
     return { formulaOptions, lotOptions, supplierOptions };
   }, [data]);
+}
+
+/** A complete date a person would mean: a real YYYY-MM-DD with a four-digit year from 1900 to 2999. */
+export function isPlausibleDate(value: string): boolean {
+  const year = Number(value.slice(0, 4));
+  return isLocalDate(value) && year >= 1900 && year <= 2999;
+}
+
+/**
+ * A date filter with its own draft. While a year is being typed the browser
+ * reports valid but partial dates (0002, 0020, 0202); writing those to the URL
+ * would reset the field. The URL gets a complete plausible date, or null when
+ * the field is cleared, and any real date on blur. A change of the URL value
+ * from elsewhere (Clear filters, Back, Forward) replaces the draft.
+ */
+function DateFilter({
+  control,
+  value,
+  onCommit,
+}: {
+  control: FieldControlProps;
+  value: string | null;
+  onCommit: (value: string | null) => void;
+}) {
+  const [draft, setDraft] = useState(value ?? "");
+  const [seen, setSeen] = useState(value);
+  if (value !== seen) {
+    setSeen(value);
+    setDraft(value ?? "");
+  }
+  function commit(next: string) {
+    const normalised = next === "" ? null : next;
+    if (normalised !== value) onCommit(normalised);
+  }
+  return (
+    <Input
+      {...control}
+      type="date"
+      value={draft}
+      onChange={(e) => {
+        const next = e.target.value;
+        setDraft(next);
+        if (next === "" || isPlausibleDate(next)) commit(next);
+      }}
+      onBlur={() => {
+        if (draft === "" || isLocalDate(draft)) commit(draft);
+        else setDraft(value ?? "");
+      }}
+    />
+  );
 }
 
 /** How many filters (not the search text) are set. */
@@ -199,22 +250,12 @@ export function BatchFilters({
         />
         <Field label={T.fromLabel} error={rangeError}>
           {(c) => (
-            <Input
-              {...c}
-              type="date"
-              value={query.from ?? ""}
-              onChange={(e) => onChange({ ...query, from: e.target.value || null })}
-            />
+            <DateFilter control={c} value={query.from} onCommit={(from) => onChange({ ...query, from })} />
           )}
         </Field>
         <Field label={T.toLabel}>
           {(c) => (
-            <Input
-              {...c}
-              type="date"
-              value={query.to ?? ""}
-              onChange={(e) => onChange({ ...query, to: e.target.value || null })}
-            />
+            <DateFilter control={c} value={query.to} onCommit={(to) => onChange({ ...query, to })} />
           )}
         </Field>
         <SelectField
