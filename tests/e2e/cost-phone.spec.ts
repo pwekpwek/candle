@@ -40,7 +40,7 @@ test("TrueCandle Cost on a phone: prices, items, counts, a sheet created, edited
     .getByRole("button", { name: WE5.wax, exact: true }).first().tap();
   const materialEditor = visible(page.getByTestId("material-editor"));
   await expect(materialEditor).toBeVisible({ timeout: SLOW });
-  const priceField = materialEditor.getByLabel(/^Default price per kg in pesos/);
+  const priceField = materialEditor.getByLabel(/^Default price per kg \(₱/);
   await expect(priceField).toBeVisible();
   await priceField.fill("180.00");
   await expectNoSideScroll(page, "material form with a default price");
@@ -57,7 +57,7 @@ test("TrueCandle Cost on a phone: prices, items, counts, a sheet created, edited
   await openLots(page);
   await openAddLot(page);
   await fillLot(page, { material: WE5.wax, code: "PH-LOT-1" });
-  await lotEditor(page).getByLabel(/^Amount paid in pesos/).fill("3600.00");
+  await lotEditor(page).getByLabel(/^Amount paid \(₱/).fill("3600.00");
   await lotEditor(page).getByLabel(/^Quantity received/).fill("20");
   await expect(lotEditor(page).getByLabel("Unit", { exact: true })).toBeVisible();
   await checkScreen(page, "lot form with a purchase");
@@ -77,7 +77,7 @@ test("TrueCandle Cost on a phone: prices, items, counts, a sheet created, edited
   await checkScreen(page, "items list with an item");
   await page.getByRole("button", { name: "Add item" }).first().tap();
   await expect(itemEditor(page)).toBeVisible({ timeout: SLOW });
-  await itemEditor(page).getByLabel("Price each in pesos").fill("1.234");
+  await itemEditor(page).getByLabel("Price each (₱)").fill("1.234");
   await itemEditor(page).getByRole("button", { name: "Save", exact: true }).tap();
   await expect(visible(page.getByText("Use 2 decimal places at most."))).toBeVisible();
   await checkScreen(page, "item form with errors");

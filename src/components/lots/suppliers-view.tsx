@@ -17,6 +17,8 @@ import { SupplierForm, type SupplierOutcome } from "./supplier-form";
 import {
   ArchivedTag,
   ConfirmDelete,
+  FOCUS_HOME,
+  useFocusHomeAfterRemoval,
   RowActions,
   ShowArchivedToggle,
   StatusLine,
@@ -45,6 +47,7 @@ export function SuppliersView() {
       return { ok: false };
     }
   }, [reload]);
+  const focusHome = useFocusHomeAfterRemoval(loaded);
 
   function openAdd() {
     setStatus(null);
@@ -64,6 +67,7 @@ export function SuppliersView() {
   async function toggleArchive(item: SupplierListItem) {
     if (busyId) return;
     const archived = item.supplier.archivedAt !== null;
+    focusHome.arm();
     setBusyId(item.supplier.id);
     setStatus(null);
     try {
@@ -84,6 +88,7 @@ export function SuppliersView() {
   async function confirmDelete() {
     if (!deleting) return;
     await getDataLayer().suppliers.delete(deleting.supplier.id);
+    focusHome.arm();
     setStatus({ variant: "success", name: deleting.supplier.name, text: S.deletedDone });
     setDeleting(null);
     setReload((n) => n + 1);
@@ -207,7 +212,7 @@ export function SuppliersView() {
             <Button asChild variant="outline">
               <Link href="/materials/lots">{S.lotsLink}</Link>
             </Button>
-            <Button onClick={openAdd}>
+            <Button onClick={openAdd} data-focus-home="">
               <PlusIcon aria-hidden="true" strokeWidth={1.75} />
               {S.addSupplier}
             </Button>
@@ -217,7 +222,12 @@ export function SuppliersView() {
       <StatusLine status={status} />
       {body}
       <Sheet open={editor !== null} onOpenChange={(open) => (open ? undefined : setEditor(null))}>
-        <SheetContent side="responsive" aria-describedby={undefined} data-testid="supplier-editor">
+        <SheetContent
+          side="responsive"
+          aria-describedby={undefined}
+          data-testid="supplier-editor"
+          fallbackFocus={FOCUS_HOME}
+        >
           <SheetHeader>
             <SheetTitle>{editing ? S.editTitle : S.addTitle}</SheetTitle>
           </SheetHeader>

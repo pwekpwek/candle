@@ -180,6 +180,10 @@ describe("cost sheet editor: what is sent to update", () => {
     const [id, input] = update.mock.calls[0];
     expect(id).toBe(sheet.id);
     expect(input.title).toBe("Holiday run");
+    // M-6: the link out of the editor keeps one name after the first save.
+    const links = screen.getAllByRole("link", { name: M.backToSheet });
+    expect(links).toHaveLength(1);
+    expect(screen.queryByRole("link", { name: M.cancel })).not.toBeInTheDocument();
     expect(input.candlesMade).toBe(12);
     expect(input.sellable).toBe(10);
     expect(input.materials.map((m) => m.key)).toEqual(sheet.materials.map((m) => m.key));

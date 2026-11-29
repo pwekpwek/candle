@@ -540,7 +540,7 @@ function InvestigationBlock({ item }: { item: BatchRecord["investigations"][numb
                     {CF.hypothesisLabel} {i + 1}
                   </span>
                   {" · "}
-                  <span className={MUTED}>{CF.hypothesisStatus[h.status]}</span>
+                  <span className={MUTED}>{CF.hypothesisAssessment(CF.hypothesisStatus[h.status])}</span>
                 </p>
                 <p className={cn(SMALL, "wrap-anywhere whitespace-pre-wrap")}>{h.text}</p>
                 {h.notes ? (

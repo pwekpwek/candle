@@ -248,6 +248,29 @@ describe("investigation editor: edit", () => {
     expect(stored.hypotheses[0].id).toBe(inv.hypotheses[1].id);
   });
 
+  it("keeps keyboard focus in the form after a hypothesis is removed (v0.3.1)", async () => {
+    const s = await seedBatches();
+    const inv = await seedInvestigation(s.original.id, {
+      hypotheses: [{ text: "Cold container", status: "open" }, { text: "Fast cooling", status: "open" }],
+    });
+    render(<InvestigationEditor mode="edit" investigationId={inv.id} />);
+    await screen.findByLabelText(M.dateLabel);
+
+    // Removing the first of two: focus goes to the Remove button of the one that took its place.
+    const first = screen.getByRole("button", { name: M.removeHypothesisFor(1) });
+    first.focus();
+    fireEvent.click(first);
+    await waitFor(() =>
+      expect(screen.getByRole("button", { name: M.removeHypothesisFor(1) })).toHaveFocus(),
+    );
+    expect(screen.getAllByTestId("hypothesis-card")).toHaveLength(1);
+
+    // Removing the last one: focus goes to "Add hypothesis", not to the page body.
+    fireEvent.click(screen.getByRole("button", { name: M.removeHypothesisFor(1) }));
+    await waitFor(() => expect(screen.getByRole("button", { name: M.addHypothesis })).toHaveFocus());
+    expect(document.body).not.toHaveFocus();
+  });
+
   it("says so when the investigation is missing", async () => {
     await seedBatches();
     render(<InvestigationEditor mode="edit" investigationId="nope" />);

@@ -1,6 +1,6 @@
 "use client";
 
-import { useId, useMemo, useState, type ReactNode } from "react";
+import { useId, useMemo, useState, type ReactNode, type Ref } from "react";
 import { SlidersHorizontalIcon } from "lucide-react";
 import { Field, type FieldControlProps } from "@/components/common/field";
 import { Button } from "@/components/ui/button";
@@ -187,6 +187,8 @@ export function BatchFilters({
   onSearchText,
   onSearchEnter,
   onChange,
+  searchRef,
+  resetToken = 0,
   children,
 }: {
   data: BatchTraceData;
@@ -195,6 +197,10 @@ export function BatchFilters({
   onSearchText: (text: string) => void;
   onSearchEnter: () => void;
   onChange: (next: BatchQuery) => void;
+  /** The search box, so the list can move focus to it after "Clear filters". */
+  searchRef?: Ref<HTMLInputElement>;
+  /** Changes when "Clear filters" is used, so a part-typed date is reset as well. */
+  resetToken?: number;
   /** Shown after the filters (the result bar). */
   children?: ReactNode;
 }) {
@@ -210,6 +216,7 @@ export function BatchFilters({
         <Label htmlFor={`${panelId}-search`}>{T.searchLabel}</Label>
         <Input
           id={`${panelId}-search`}
+          ref={searchRef}
           type="search"
           autoComplete="off"
           maxLength={MAX_QUERY_LENGTH}
@@ -250,12 +257,12 @@ export function BatchFilters({
         />
         <Field label={T.fromLabel} error={rangeError}>
           {(c) => (
-            <DateFilter control={c} value={query.from} onCommit={(from) => onChange({ ...query, from })} />
+            <DateFilter key={`from-${resetToken}`} control={c} value={query.from} onCommit={(from) => onChange({ ...query, from })} />
           )}
         </Field>
         <Field label={T.toLabel}>
           {(c) => (
-            <DateFilter control={c} value={query.to} onCommit={(to) => onChange({ ...query, to })} />
+            <DateFilter key={`to-${resetToken}`} control={c} value={query.to} onCommit={(to) => onChange({ ...query, to })} />
           )}
         </Field>
         <SelectField

@@ -40,7 +40,7 @@ describe("before-and-after view", () => {
     expect(row(M.rowProducedOn).textContent).toContain("Nov 10, 2026");
     expect(row(M.rowProducedOn).textContent).toContain("Nov 20, 2026");
     expect(row(M.rowHypothesis).textContent).toContain("The wick is small for the tin.");
-    expect(row(M.rowHypothesis).textContent).toContain(MESSAGES.candleFix.hypothesisStatus.open);
+    expect(row(M.rowHypothesis).textContent).toContain(MESSAGES.candleFix.hypothesisAssessment(MESSAGES.candleFix.hypothesisStatus.open));
     expect(row(M.rowChange).textContent).toContain("Less fragrance oil");
     expect(row(M.rowIssues).textContent).toContain("Frosting, Tunneling");
     expect(row(M.rowIssues).textContent).toContain(M.noneRecorded);

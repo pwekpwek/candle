@@ -302,7 +302,7 @@ function ViewBody({
                     data-status={h.status}
                     className="rounded-full border border-border px-2 py-0.5 text-xs font-semibold text-text-secondary"
                   >
-                    {M.hypothesisStatus[h.status]}
+                    {M.hypothesisAssessment(M.hypothesisStatus[h.status])}
                   </span>
                 </div>
                 <p className="text-sm whitespace-pre-wrap wrap-anywhere text-foreground">{h.text}</p>

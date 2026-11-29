@@ -417,7 +417,7 @@ describe("restore result summary (Data Model step 5)", () => {
         kept: { formulas: 1, formulaVersions: 0, materials: 0, measurements: 0, batches: 0, curePlans: 0, productionPlans: 0, burnSessions: 0, burnPhotos: 0, suppliers: 0, materialLots: 0, investigations: 0, investigationPhotos: 0, correctiveExperiments: 0, costItems: 0, costSheets: 0 },
       }),
     ).toBe(
-      "Restored from b.json: added 1 formula, 1 version, 1 material, 1 measurement, 1 batch, 1 cure plan, 1 planned production entry, 1 burn test, 1 photo, 1 supplier, 1 lot, 1 investigation, 1 investigation photo, 1 corrective experiment. Skipped 1 identical item. Kept this device's copy of 1 formula.",
+      "Restored from b.json: added 1 formula, 1 version, 1 material, 1 measurement, 1 batch, 1 cure plan, 1 planned production entry, 1 burn test, 1 photo, 1 supplier, 1 lot, 1 investigation, 1 investigation photo, 1 follow-up experiment. Skipped 1 identical item. Kept this device's copy of 1 formula.",
     );
   });
 
@@ -852,6 +852,7 @@ const MESSAGE_SAMPLES: Record<string, unknown[]> = {
   "candleFix.errCheckNoteTooLong": [500],
   "candleFix.hypothesisLimit": [20],
   "candleFix.hypothesisHeading": [2],
+  "candleFix.hypothesisAssessment": ["Not tested yet"],
   "candleFix.removeHypothesisFor": [2],
   "candleFix.errHypothesisTooLong": [500],
   "candleFix.errHypothesisNotesTooLong": [2000],
@@ -1103,5 +1104,94 @@ describe("wording scan: TrueCandle Cost sections give no pricing advice", () => 
     for (const section of ["materials", "lots", "batches"] as const) collectStrings(MESSAGES[section], section, strings);
     const hits = strings.filter((s) => COST_WORDS.test(s.text));
     expect(hits.map((s) => `${s.path}: ${s.text}`)).toEqual([]);
+  });
+});
+
+// ─────────── v0.3.1: the strings changed in the fix pass, and the sections they sit in ───────────
+
+/**
+ * v0.3.1 changed wording in several v0.2 and v0.3 sections (docs/v0.3.1.md).
+ * The earlier scans cover some of them; this one covers every section that now
+ * holds a string marked `WRITTEN HERE (v0.3.1`, including the CSV headers
+ * (`batchCsv`), with all three word lists. The strings the app has already
+ * judged an app operation stay in the operation allowlist.
+ */
+const V031_SECTIONS = [
+  "batchCsv",
+  "batchRecord",
+  "batches",
+  "backup",
+  "lots",
+  "materials",
+  "costItems",
+  "cost",
+  "candleFix",
+  "candleFixExperiments",
+  "candleFixCompare",
+] as const;
+
+/** The sections that hold CandleFix wording (no cause, fix or proof) and those that hold price wording (no advice). */
+const V031_CANDLEFIX_SECTIONS = new Set<string>(["batchRecord", "candleFix", "candleFixExperiments", "candleFixCompare"]);
+const V031_COST_SECTIONS = new Set<string>(["batchCsv", "batchRecord", "batches", "lots", "materials", "costItems", "cost"]);
+
+describe("wording scan: v0.3.1 changed sections give no verdict, cause or pricing advice", () => {
+  it("no string in a section changed by v0.3.1 contains a judgement, diagnosis or pricing-advice word", () => {
+    let total = 0;
+    const hits: string[] = [];
+    for (const section of V031_SECTIONS) {
+      const value = (MESSAGES as Record<string, unknown>)[section];
+      expect(value, `MESSAGES.${section}`).toBeDefined();
+      const strings: { path: string; text: string }[] = [];
+      collectStrings(value, section, strings);
+      total += strings.length;
+      for (const s of strings) {
+        if (s.path in OPERATION_ALLOWLIST) continue;
+        const bad =
+          JUDGEMENT.test(s.text) ||
+          (V031_CANDLEFIX_SECTIONS.has(section) && CANDLEFIX_WORDS.test(s.text)) ||
+          (V031_COST_SECTIONS.has(section) && COST_WORDS.test(s.text));
+        if (bad) hits.push(`${s.path}: ${s.text}`);
+      }
+    }
+    expect(total).toBeGreaterThan(400);
+    expect(hits).toEqual([]);
+  });
+
+  it("the CSV column names read as plain labels, not approvals", () => {
+    const strings: { path: string; text: string }[] = [];
+    collectStrings(MESSAGES.batchCsv, "batchCsv", strings);
+    expect(MESSAGES.batchCsv.latestCostComplete).toBe("Latest cost sheet has all prices");
+    expect(strings.filter((s) => JUDGEMENT.test(s.text)).map((s) => `${s.path}: ${s.text}`)).toEqual([]);
+  });
+
+  it("the old v0.3.1 wording is gone: no corrective experiment, no pesos, no claim about the real cost", () => {
+    const strings: { path: string; text: string }[] = [];
+    collectStrings(MESSAGES, "", strings);
+    const OLD = /corrective experiment|\bpesos\b|\(pesos\)|lower than the real cost|Pricing scenarios/i;
+    expect(strings.filter((s) => OLD.test(s.text)).map((s) => `${s.path}: ${s.text}`)).toEqual([]);
+  });
+
+  it("the new v0.3.1 wording reads as intended", () => {
+    const { cost, candleFix, candleFixExperiments, batchRecord } = MESSAGES;
+    // M-3: the maker's status words carry the label.
+    expect(candleFix.hypothesisStatusLabel).toBe("Your assessment");
+    expect(candleFix.hypothesisAssessment("Not tested yet")).toBe("Your assessment: Not tested yet");
+    // M-4: on screen it is a follow-up experiment.
+    expect(candleFixExperiments.heading).toBe("Follow-up experiments");
+    expect(candleFixExperiments.newTitle).toBe("New follow-up experiment");
+    // M-5.
+    expect(cost.scenariosHeading).toBe("Price scenarios");
+    expect(cost.rowProfit).toBe("Estimated profit per candle");
+    expect(cost.rowBatchProfit).toBe("Estimated profit for the batch");
+    expect(cost.incompleteBody(1)).toBe(
+      "1 material line has no price and counts as ₱0.00, so the totals leave out that price.",
+    );
+    expect(cost.incompleteBody(2)).toBe(
+      "2 material lines have no price and count as ₱0.00, so the totals leave out those prices.",
+    );
+    // Lows: one candles-made name, one separator, the record's own Print label.
+    expect(batchRecord.factCandles).toBe("Candles made");
+    expect(batchRecord.plannedEntry("2026-11-29", "Pour day")).toBe("2026-11-29 · Pour day");
+    expect(batchRecord.reportPrint).toBe("Print or save as PDF");
   });
 });

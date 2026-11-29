@@ -77,7 +77,7 @@ export async function addHypothesis(page: Page, spec: HypothesisSpec) {
   await expect(hypothesisCards(page)).toHaveCount(before + 1);
   const n = before + 1;
   await vfield(page, `Hypothesis ${n}: Your hypothesis`).fill(spec.text);
-  if (spec.status) await vfield(page, `Hypothesis ${n}: Status`).selectOption({ label: spec.status });
+  if (spec.status) await vfield(page, `Hypothesis ${n}: Your assessment`).selectOption({ label: spec.status });
   if (spec.notes) await vfield(page, `Hypothesis ${n}: Notes (optional)`).fill(spec.notes);
 }
 
@@ -156,7 +156,7 @@ export async function openNewExperiment(
   } else {
     await page.goto(`/investigations/${investigationId}/experiments/new`);
   }
-  await waitForHeading(page, "New corrective experiment");
+  await waitForHeading(page, "New follow-up experiment");
   await expect(vfield(page, "Follow-up batch")).toBeVisible({ timeout: SLOW });
   if (typeof hypothesis === "string") {
     const select = vfield(page, "Hypothesis to follow");
@@ -165,7 +165,7 @@ export async function openNewExperiment(
   }
 }
 
-/** Creates a corrective experiment. Ends on the investigation page; returns the experiment id. */
+/** Creates a follow-up experiment. Ends on the investigation page; returns the experiment id. */
 export async function createExperiment(
   page: Page,
   investigationId: string,
@@ -222,7 +222,7 @@ export async function reviseAndMakeBatch(
  * The whole CandleFix story on generated data, ending on the investigation page:
  * WE-5 version 1 and a batch "ORIG" with an investigation (two hypotheses), the
  * formula revised to version 2, a follow-up batch "REV" with one burn test
- * ("Follow run", weights recorded), and a corrective experiment that follows
+ * ("Follow run", weights recorded), and a follow-up experiment that follows
  * hypothesis 2 with that batch and burn test.
  */
 export async function seedExperiment(page: Page) {

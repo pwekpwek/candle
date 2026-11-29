@@ -60,7 +60,7 @@ test("record an issue on a phone: editor, errors, save, page, batch section and 
   await page.getByLabel("Note on: Pour temperature as recorded on the batch").fill("Written down as warm");
   await visible(page.getByRole("button", { name: "Add hypothesis" })).tap();
   await vfield(page, "Hypothesis 1: Your hypothesis").fill("The container was cold when I poured.");
-  await vfield(page, "Hypothesis 1: Status").selectOption({ label: "Follow-up observations don't fit it" });
+  await vfield(page, "Hypothesis 1: Your assessment").selectOption({ label: "Follow-up observations don't fit it" });
   await expect(hypothesisCards(page)).toHaveCount(1);
   await expectTapHeight(page.getByRole("button", { name: "Remove hypothesis 1" }), "editor: Remove hypothesis");
   await expectTapHeight(page.getByRole("button", { name: "Add hypothesis" }), "editor: Add hypothesis");
@@ -121,7 +121,7 @@ test("record an issue on a phone: editor, errors, save, page, batch section and 
   await checkScreen(page, "investigations list");
 });
 
-test("a corrective experiment and the before-and-after cards on a phone", async ({ page }) => {
+test("a follow-up experiment and the before-and-after cards on a phone", async ({ page }) => {
   const s = await seedExperiment(page);
 
   // Investigation page with the experiment card and timeline.

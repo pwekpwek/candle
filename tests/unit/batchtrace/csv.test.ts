@@ -20,7 +20,7 @@ const sheet = (patch: Partial<CostSheet> = {}): CostSheet => ({
 
 const BOM = "﻿";
 const HEADER =
-  "Batch,Batch ID,Production date,Formula,Version,Component,Material,Planned (g),Measured (g),Lot code,Supplier,Lot received,Cure plan,Burn tests,Investigations,Latest cost per sellable candle (PHP),Latest cost sheet complete";
+  "Batch,Batch ID,Production date,Formula,Version,Component,Material,Planned (g),Measured (g),Lot code,Supplier,Lot received,Cure plan,Burn tests,Investigations,Latest cost per sellable candle (PHP),Latest cost sheet has all prices";
 
 const rows = (csv: string) => csv.slice(BOM.length).split("\r\n").slice(0, -1);
 

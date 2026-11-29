@@ -681,24 +681,13 @@ function EditorBody({ detail, pickerItems }: { detail: CostSheetDetail; pickerIt
           </Field>
 
           <div className="grid gap-3">
-            {saved ? (
-              <Notice
-                variant="success"
-                action={
-                  <Link href={sheetHref(sheet.id)} className="text-sm text-primary underline-offset-4 hover:underline">
-                    {M.backToSheet}
-                  </Link>
-                }
-              >
-                {M.saved}
-              </Notice>
-            ) : null}
+            {saved ? <Notice variant="success">{M.saved}</Notice> : null}
             <div className="flex flex-wrap items-center gap-2">
               <Button type="submit" busy={busy}>
                 {M.save}
               </Button>
               <Button asChild variant="ghost">
-                <Link href={sheetHref(sheet.id)}>{M.cancel}</Link>
+                <Link href={sheetHref(sheet.id)}>{M.backToSheet}</Link>
               </Button>
             </div>
           </div>
