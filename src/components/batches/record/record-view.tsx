@@ -17,7 +17,6 @@ import { RecordFacts, RecordSections } from "./record-sections";
 
 const R = MESSAGES.batchRecord;
 const B = MESSAGES.batches;
-const BC = MESSAGES.burnCompare;
 
 const PRINT_CSS = "@media print { @page { margin: 14mm; } }";
 
@@ -142,7 +141,7 @@ export function BatchRecordReport({ batchId }: { batchId: string }) {
       <div className="flex flex-wrap items-center gap-2 print:hidden" data-testid="report-actions">
         <Button type="button" className="min-h-11" onClick={() => window.print()}>
           <PrinterIcon aria-hidden="true" />
-          {BC.reportPrint}
+          {R.reportPrint}
         </Button>
         <Button asChild variant="outline" className="min-h-11">
           <Link href={`/batches/${record.batch.id}/record`}>

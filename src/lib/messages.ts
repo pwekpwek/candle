@@ -328,8 +328,9 @@ export function messageForCheckFailure(failure: CheckFailure): string {
         );
       }
       if (failure.correctiveExperiments > 0) {
+        // WRITTEN HERE (v0.3.1, M-4)
         parts.push(
-          `${countOf(failure.correctiveExperiments, "corrective experiment")} ${failure.correctiveExperiments === 1 ? "refers" : "refer"} to a missing investigation, batch or burn test`,
+          `${countOf(failure.correctiveExperiments, "follow-up experiment")} ${failure.correctiveExperiments === 1 ? "refers" : "refer"} to a missing investigation, batch or burn test`,
         );
       }
       // Cost sheet clause WRITTEN HERE (v0.3 TrueCandle Cost).
@@ -368,7 +369,8 @@ const SUMMARY_ORDER: readonly {
   // WRITTEN HERE (v0.3 CandleFix).
   { key: "investigations", singular: "investigation", plural: "investigations" },
   { key: "investigationPhotos", singular: "investigation photo", plural: "investigation photos" },
-  { key: "correctiveExperiments", singular: "corrective experiment", plural: "corrective experiments" },
+  // WRITTEN HERE (v0.3.1, M-4)
+  { key: "correctiveExperiments", singular: "follow-up experiment", plural: "follow-up experiments" },
   // WRITTEN HERE (v0.3 TrueCandle Cost).
   { key: "costItems", singular: "packaging item", plural: "packaging items" },
   { key: "costSheets", singular: "cost sheet", plural: "cost sheets" },
@@ -798,8 +800,9 @@ export const MESSAGES = {
     // WRITTEN HERE (v0.3 CandleFix): a batch kept by investigations or by being a follow-up batch.
     investigationsDeleteBlocked: (n: number) =>
       `This batch has ${countOf(n, "investigation")}. A batch cannot be deleted until its investigations are deleted. Open each investigation and delete it first.`,
+    // WRITTEN HERE (v0.3.1, M-4)
     followUpDeleteBlocked: (n: number) =>
-      `This batch is the follow-up batch of ${countOf(n, "corrective experiment")}. A batch cannot be deleted while an experiment names it. Open the experiment and delete it first.`,
+      `This batch is the follow-up batch of ${countOf(n, "follow-up experiment")}. A batch cannot be deleted while an experiment names it. Open the experiment and delete it first.`,
     // WRITTEN HERE (v0.3 TrueCandle Cost): a batch kept by its cost sheets.
     costSheetsDeleteBlocked: (n: number) =>
       `This batch has ${countOf(n, "cost sheet")}. A batch cannot be deleted while a cost sheet is costed from it. Open each cost sheet and delete it first.`,
@@ -1243,11 +1246,14 @@ export const MESSAGES = {
     allArchived: "All your materials are archived.",
 
     // WRITTEN HERE (v0.3 TrueCandle Cost): default price on a material.
-    priceLabelKg: "Default price per kg in pesos (optional)",
-    priceLabelEach: "Default price each in pesos (optional)",
+    // WRITTEN HERE (v0.3.1, L, ₱)
+    priceLabelKg: "Default price per kg (₱, optional)",
+    // WRITTEN HERE (v0.3.1, L, ₱)
+    priceLabelEach: "Default price each (₱, optional)",
     priceHint: "For example 1850.50. Leave it blank for no price.",
     priceNote: "Changing the price never changes saved cost sheets.",
-    priceInvalid: "Enter an amount in pesos, for example 1850.50, using numbers and a period.",
+    // WRITTEN HERE (v0.3.1, L, ₱)
+    priceInvalid: "Enter an amount in ₱, for example 1850.50, using numbers and a period.",
     priceDecimals: "Use 2 decimal places at most.",
     priceRange: "Enter a price from ₱0.00 to ₱10,000,000.00.",
     columnPrice: "Default price",
@@ -1392,14 +1398,16 @@ export const MESSAGES = {
     archiveFailed: "Could not change the archived state. Try again.",
 
     // WRITTEN HERE (v0.3 TrueCandle Cost): what was paid for a lot and what was received.
-    amountPaidLabel: "Amount paid in pesos (optional)",
+    // WRITTEN HERE (v0.3.1, L, ₱)
+    amountPaidLabel: "Amount paid (₱, optional)",
     quantityReceivedLabel: "Quantity received (optional)",
     quantityPiecesLabel: "Quantity received in pieces (optional)",
     quantityUnitLabel: "Unit",
     unitKg: "kg",
     unitG: "g",
     purchaseHint: "Fill in both to see the price per kg or each. Saved cost sheets keep their own copy.",
-    paidInvalid: "Enter an amount in pesos, for example 4350.50, using numbers and a period.",
+    // WRITTEN HERE (v0.3.1, L, ₱)
+    paidInvalid: "Enter an amount in ₱, for example 4350.50, using numbers and a period.",
     paidDecimals: "Use 2 decimal places at most.",
     paidRange: "Enter an amount from ₱0.00 to ₱10,000,000.00.",
     paidMissing: "Enter the amount paid, or clear the quantity received.",
@@ -1430,13 +1438,15 @@ export const MESSAGES = {
     allArchived: "All your items are archived.",
     archivedTag: "Archived",
     nameLabel: "Name",
-    priceLabel: "Price each in pesos",
+    // WRITTEN HERE (v0.3.1, L, ₱)
+    priceLabel: "Price each (₱)",
     notesLabel: "Notes (optional)",
     nameRequired: "Enter a name.",
     nameTooLong: "Use 60 characters or fewer.",
     nameDuplicate: "You already have an item with this name. Names are not case sensitive.",
     priceRequired: "Enter the price of one.",
-    priceInvalid: "Enter an amount in pesos, for example 6.75, using numbers and a period.",
+    // WRITTEN HERE (v0.3.1, L, ₱)
+    priceInvalid: "Enter an amount in ₱, for example 6.75, using numbers and a period.",
     priceDecimals: "Use 2 decimal places at most.",
     priceRange: "Enter an amount from ₱0.00 to ₱10,000,000.00.",
     notesTooLong: "Use 2,000 characters or fewer.",
@@ -1523,8 +1533,9 @@ export const MESSAGES = {
     // Suppliers and lots added: WRITTEN HERE (v0.3 lots).
     // Investigations, their photos and corrective experiments added: WRITTEN HERE (v0.3 CandleFix).
     // Packaging items and cost sheets added: WRITTEN HERE (v0.3 TrueCandle Cost).
+    // WRITTEN HERE (v0.3.1, M-4)
     replaceWarning:
-      "This removes every formula, version, material, measurement, batch, cure plan, planned production entry, burn test, burn test photo, supplier, lot, investigation, investigation photo, corrective experiment, packaging item and cost sheet on this device and writes the backup in their place. A safety backup of current data downloads first.",
+      "This removes every formula, version, material, measurement, batch, cure plan, planned production entry, burn test, burn test photo, supplier, lot, investigation, investigation photo, follow-up experiment, packaging item and cost sheet on this device and writes the backup in their place. A safety backup of current data downloads first.",
     typeReplace: "Type REPLACE to confirm.",
     dontCloseTab: "Don't close this tab.",
     openSaved: "Open saved formulas",
@@ -1675,7 +1686,8 @@ export const MESSAGES = {
     // WRITTEN HERE (v0.3 traceability): the three columns after "Burn tests".
     investigations: "Investigations",
     latestCostPerSellable: "Latest cost per sellable candle (PHP)",
-    latestCostComplete: "Latest cost sheet complete",
+    // WRITTEN HERE (v0.3.1, L, CSV header)
+    latestCostComplete: "Latest cost sheet has all prices",
     componentWax: "Wax",
     componentOil: "Fragrance oil",
     componentWick: "Wick",
@@ -1700,6 +1712,8 @@ export const MESSAGES = {
     backToBatch: "Back to the batch",
     backToRecord: "Back to the batch record",
     printableReport: "Printable report",
+    // WRITTEN HERE (v0.3.1, L, report Print label): the batch record's own Print label.
+    reportPrint: "Print or save as PDF",
     opensRecordNote: "Everything recorded about this batch. Recorded values are shown as they were saved.",
 
     // Report
@@ -1713,7 +1727,8 @@ export const MESSAGES = {
     factProduced: "Production date",
     factFormula: "Formula",
     factVersion: "Version",
-    factCandles: "Candles",
+    // WRITTEN HERE (v0.3.1, L, Candles made)
+    factCandles: "Candles made",
     factsLabel: "Batch details",
 
     // Version and weights
@@ -1746,7 +1761,8 @@ export const MESSAGES = {
     milestoneNotDone: "Not marked done",
     plannedHeading: "Planned production entry",
     plannedNone: "No planned production entry names this batch.",
-    plannedEntry: (date: string, label: string | null) => (label ? `${date}, ${label}` : date),
+    // WRITTEN HERE (v0.3.1, L, separator)
+    plannedEntry: (date: string, label: string | null) => (label ? `${date} · ${label}` : date),
 
     // Burn tests
     burnHeading: "Burn tests",
@@ -1773,8 +1789,10 @@ export const MESSAGES = {
     hypothesesHeading: "Hypotheses: the maker's ideas, not findings",
     hypothesesNone: "No hypotheses written.",
     hypothesisHeading: (n: number) => `Hypothesis ${n}`,
-    experimentsHeading: "Corrective experiments",
-    experimentsNone: "No corrective experiments.",
+    // WRITTEN HERE (v0.3.1, M-4)
+    experimentsHeading: "Follow-up experiments",
+    // WRITTEN HERE (v0.3.1, M-4)
+    experimentsNone: "No follow-up experiments.",
     experimentChange: "What changed",
     experimentNoChange: "Not written down",
     experimentBatch: "Follow-up batch",
@@ -2175,10 +2193,12 @@ export const MESSAGES = {
     batchDeleteInUse:
       "The batch was not deleted because it still has burn tests. Delete them first, then try again.",
     // WRITTEN HERE (v0.3 CandleFix): a burn test listed by a corrective experiment.
+    // WRITTEN HERE (v0.3.1, M-4)
     deleteBlockedByExperiments: (n: number) =>
-      `This burn test is listed by ${countOf(n, "corrective experiment")}, so it cannot be deleted. Remove it from the experiment first, then delete it here.`,
+      `This burn test is listed by ${countOf(n, "follow-up experiment")}, so it cannot be deleted. Remove it from the experiment first, then delete it here.`,
+    // WRITTEN HERE (v0.3.1, M-4)
     deleteInUseExperiment:
-      "The burn test was not deleted because a corrective experiment lists it. Remove it from the experiment first, then try again.",
+      "The burn test was not deleted because a follow-up experiment lists it. Remove it from the experiment first, then try again.",
   },
 
   // WRITTEN HERE (v0.3 CandleFix): built-in things to check, for owner review.
@@ -2306,7 +2326,8 @@ export const MESSAGES = {
     archivedBadge: "Archived",
     rowObserved: (date: string) => `Observed ${date}`,
     rowPhotos: (n: number) => countOf(n, "photo"),
-    rowExperiments: (n: number) => countOf(n, "corrective experiment"),
+    // WRITTEN HERE (v0.3.1, M-4)
+    rowExperiments: (n: number) => countOf(n, "follow-up experiment"),
     followUpHeading: "Follow-up batch for",
     followUpLink: (investigation: string, batch: string) => `${investigation}, on ${batch}`,
 
@@ -2370,15 +2391,19 @@ export const MESSAGES = {
     hypothesisHeading: (n: number) => `Hypothesis ${n}`,
     hypothesisTextLabel: "Your hypothesis",
     hypothesisTextHint: "For example: the container was cold when I poured.",
-    hypothesisStatusLabel: "Status",
+    // WRITTEN HERE (v0.3.1, M-3)
+    hypothesisStatusLabel: "Your assessment",
+    // WRITTEN HERE (v0.3.1, M-3): the maker's own status words are shown with this label wherever they sit next to measured figures.
+    hypothesisAssessment: (status: string) => `Your assessment: ${status}`,
     hypothesisNotesLabel: "Notes (optional)",
     removeHypothesis: "Remove hypothesis",
     removeHypothesisFor: (n: number) => `Remove hypothesis ${n}`,
     errHypothesisRequired: "Write your hypothesis, or remove it.",
     errHypothesisTooLong: (max: number) => `Use at most ${max} characters.`,
     errHypothesisNotesTooLong: (max: number) => `Use at most ${max} characters.`,
+    // WRITTEN HERE (v0.3.1, M-4)
     errHypothesisInUse: (n: number, text: string) =>
-      `Hypothesis ${n} (${text}) has a corrective experiment, so it cannot be removed. Delete that experiment first, or keep the hypothesis.`,
+      `Hypothesis ${n} (${text}) has a follow-up experiment, so it cannot be removed. Delete that experiment first, or keep the hypothesis.`,
 
     // Editor: save
     save: "Save investigation",
@@ -2429,7 +2454,8 @@ export const MESSAGES = {
     deleteImpact: (photos: number, experiments: number) => {
       const parts: string[] = [];
       if (photos > 0) parts.push(countOf(photos, "photo"));
-      if (experiments > 0) parts.push(countOf(experiments, "corrective experiment"));
+      // WRITTEN HERE (v0.3.1, M-4)
+      if (experiments > 0) parts.push(countOf(experiments, "follow-up experiment"));
       return `This deletes the investigation${parts.length > 0 ? `, its ${parts.join(" and ")}` : ""}. The batches and burn tests stay.`;
     },
     deleteChecking: "Checking what goes with it…",
@@ -2491,19 +2517,25 @@ export const MESSAGES = {
    * only: nothing names a cause, a fix or a verdict.
    */
   candleFixExperiments: {
-    heading: "Corrective experiments",
+    // WRITTEN HERE (v0.3.1, M-4)
+    heading: "Follow-up experiments",
+    // WRITTEN HERE (v0.3.1, M-4)
     description:
-      "A corrective experiment links one of your hypotheses to a follow-up batch and the burn tests you ran on it.",
-    loading: "Loading corrective experiments…",
-    loadFailed: "The corrective experiments could not be loaded. Your data is still on this device.",
+      "A follow-up experiment links one of your hypotheses to a follow-up batch and the burn tests you ran on it.",
+    // WRITTEN HERE (v0.3.1, M-4)
+    loading: "Loading follow-up experiments…",
+    // WRITTEN HERE (v0.3.1, M-4)
+    loadFailed: "The follow-up experiments could not be loaded. Your data is still on this device.",
     tryAgain: "Try again",
-    emptyTitle: "No corrective experiments yet",
+    // WRITTEN HERE (v0.3.1, M-4)
+    emptyTitle: "No follow-up experiments yet",
     emptyBody:
       "A hypothesis can be followed by a follow-up batch, usually made from a new formula version. Make that batch first, then choose Follow up this hypothesis on the hypothesis.",
     compareLink: "Compare before and after",
     editLink: "Edit experiment",
     editLabel: (batchTitle: string) => `Edit experiment with ${batchTitle}`,
-    cardLabel: (batchTitle: string) => `Corrective experiment: ${batchTitle}`,
+    // WRITTEN HERE (v0.3.1, M-4)
+    cardLabel: (batchTitle: string) => `Follow-up experiment: ${batchTitle}`,
     hypothesisFollowed: "Hypothesis followed",
     hypothesisGone: "No longer in this investigation",
     followUpBatch: "Follow-up batch",
@@ -2527,19 +2559,24 @@ export const MESSAGES = {
     eventBurnTest: "Burn test",
 
     // Editor
-    newTitle: "New corrective experiment",
-    editTitle: "Edit corrective experiment",
+    // WRITTEN HERE (v0.3.1, M-4)
+    newTitle: "New follow-up experiment",
+    // WRITTEN HERE (v0.3.1, M-4)
+    editTitle: "Edit follow-up experiment",
     editorLoading: "Loading…",
     editorLoadFailed: "The experiment could not be loaded. Your data is still on this device.",
     newDescription: (investigation: string) => `Follows a hypothesis of ${investigation}.`,
     editDescription: (investigation: string) => `Part of ${investigation}.`,
     investigationMissingTitle: "Investigation not found",
     investigationMissingBody: "That investigation is no longer on this device.",
-    experimentMissingTitle: "Corrective experiment not found",
-    experimentMissingBody: "That corrective experiment is no longer on this device.",
+    // WRITTEN HERE (v0.3.1, M-4)
+    experimentMissingTitle: "Follow-up experiment not found",
+    // WRITTEN HERE (v0.3.1, M-4)
+    experimentMissingBody: "That follow-up experiment is no longer on this device.",
     noHypothesesTitle: "No hypotheses yet",
+    // WRITTEN HERE (v0.3.1, M-4)
     noHypothesesBody:
-      "Add a hypothesis on the investigation page first. A corrective experiment follows one hypothesis.",
+      "Add a hypothesis on the investigation page first. A follow-up experiment follows one hypothesis.",
     backToInvestigation: "Back to the investigation",
     backToBatches: "Go to batches",
     hypothesisField: "Hypothesis to follow",
@@ -2575,8 +2612,10 @@ export const MESSAGES = {
     saveStorageFull: "This device has no room left to save this. Free some space and try again.",
     saveFailed: "The experiment could not be saved. Your changes are still here. Try again.",
     deleteButton: "Delete experiment",
-    deleteTitle: "Delete this corrective experiment?",
-    deleteBody: "Deletes this corrective experiment only. The follow-up batch and its burn tests stay.",
+    // WRITTEN HERE (v0.3.1, M-4)
+    deleteTitle: "Delete this follow-up experiment?",
+    // WRITTEN HERE (v0.3.1, M-4)
+    deleteBody: "Deletes this follow-up experiment only. The follow-up batch and its burn tests stay.",
     deleteKeep: "Keep it",
     deleteConfirm: "Delete experiment",
     deleteFailed: "The experiment could not be deleted. Try again.",
@@ -2596,8 +2635,10 @@ export const MESSAGES = {
     tryAgain: "Try again",
     notFoundTitle: "Investigation not found",
     notFoundBody: "That investigation is no longer on this device.",
-    noExperimentsTitle: "No corrective experiments yet",
-    noExperimentsBody: "Add a corrective experiment to see its follow-up batch next to the original.",
+    // WRITTEN HERE (v0.3.1, M-4)
+    noExperimentsTitle: "No follow-up experiments yet",
+    // WRITTEN HERE (v0.3.1, M-4)
+    noExperimentsBody: "Add a follow-up experiment to see its follow-up batch next to the original.",
     backToInvestigation: "Back to the investigation",
     tableCaption:
       "Before and after, one column per batch. This table scrolls sideways when it is wider than the screen.",
@@ -2651,7 +2692,8 @@ export const MESSAGES = {
     listNoActive: "No investigations to show. Turn on Show archived to see archived ones.",
     observedOn: (date: string) => `Observed ${date}`,
     photoCount: (n: number) => countOf(n, "photo"),
-    experimentCount: (n: number) => countOf(n, "corrective experiment"),
+    // WRITTEN HERE (v0.3.1, M-4)
+    experimentCount: (n: number) => countOf(n, "follow-up experiment"),
     untitled: "Investigation",
   },
 
@@ -2728,7 +2770,8 @@ export const MESSAGES = {
     errSellableOver: "Sellable cannot be more than candles made.",
     errPiecesPerCandle: (max: number) => `Use a whole number from 0 to ${max}.`,
     errPriceRequired: "Enter a price, or choose No price.",
-    errMoney: "Enter an amount in pesos, such as 1850 or 38.50, with at most 2 decimals.",
+    // WRITTEN HERE (v0.3.1, L, ₱)
+    errMoney: "Enter an amount in ₱, such as 1850 or 38.50, with at most 2 decimals.",
     errMoneyRange: (max: string) => `Use an amount up to ${max}.`,
     errPriceMin: "Enter at least ₱0.01.",
     errItemName: (max: number) => `Enter a name of 1 to ${max} characters.`,
@@ -2802,12 +2845,14 @@ export const MESSAGES = {
     partTesting: "Testing",
     partPackaging: "Packaging",
     incompleteTitle: "Incomplete.",
+    // WRITTEN HERE (v0.3.1, M-5): says what the totals leave out, not that the cost is "lower than the real cost".
     incompleteBody: (n: number) =>
-      `${n} material ${n === 1 ? "line has" : "lines have"} no price and ${n === 1 ? "counts" : "count"} as ₱0.00, so this cost is lower than the real cost.`,
+      `${n} material ${n === 1 ? "line has" : "lines have"} no price and ${n === 1 ? "counts" : "count"} as ₱0.00, so the totals leave out ${n === 1 ? "that price" : "those prices"}.`,
     roundingNote: "Each figure is rounded to the centavo on its own; totals use the unrounded amounts.",
 
     // Scenarios
-    scenariosHeading: "Pricing scenarios",
+    // WRITTEN HERE (v0.3.1, M-5)
+    scenariosHeading: "Price scenarios",
     wholesale: "Wholesale",
     retail: "Retail",
     scenarioNotSet: "Not set",
@@ -2815,9 +2860,11 @@ export const MESSAGES = {
     rowPriceVat: "Price (includes VAT)",
     rowExVat: "Price without VAT",
     rowVat: "VAT in the price",
-    rowProfit: "Profit per candle",
+    // WRITTEN HERE (v0.3.1, M-5)
+    rowProfit: "Estimated profit per candle",
     rowMargin: "Gross margin",
-    rowBatchProfit: "Profit for the batch",
+    // WRITTEN HERE (v0.3.1, M-5)
+    rowBatchProfit: "Estimated profit for the batch",
     scenarioSetByPrice: "Set by price",
     scenarioSetByMargin: (margin: string) => `Set by target margin ${margin}`,
     reasonNoSellable: "No sellable candles",
@@ -2853,8 +2900,10 @@ export const MESSAGES = {
     priceKeep: "Keep the price from when the sheet was made",
     priceTyped: "Type a price for this sheet",
     priceNone: "No price",
-    priceTypedLabelKg: (name: string) => `${name}: price per kg (pesos)`,
-    priceTypedLabelPiece: (name: string) => `${name}: price each (pesos)`,
+    // WRITTEN HERE (v0.3.1, L, ₱)
+    priceTypedLabelKg: (name: string) => `${name}: price per kg (₱)`,
+    // WRITTEN HERE (v0.3.1, L, ₱)
+    priceTypedLabelPiece: (name: string) => `${name}: price each (₱)`,
     piecesLabel: (name: string) => `${name}: pieces per candle`,
     itemsEditHeading: "Packaging and other items",
     itemsHint: "Add items from your packaging list or type a one-off. The price is copied onto this sheet.",
@@ -2864,7 +2913,8 @@ export const MESSAGES = {
     itemAddOneOff: "Add a one-off item",
     itemsAtMax: (max: number) => `A sheet holds at most ${max} items.`,
     itemName: "Item name",
-    itemPrice: "Price each (pesos)",
+    // WRITTEN HERE (v0.3.1, L, ₱)
+    itemPrice: "Price each (₱)",
     itemPer: "Charged",
     itemPerSellableOption: "Each sellable candle",
     itemPerBatchOption: "Whole batch",
@@ -2872,21 +2922,25 @@ export const MESSAGES = {
     itemRemove: (name: string) => `Remove ${name || "item"}`,
     labourHeading: "Labour",
     labourHoursLabel: "Labour hours",
-    labourRateLabel: "Labour rate per hour (pesos)",
+    // WRITTEN HERE (v0.3.1, L, ₱)
+    labourRateLabel: "Labour rate per hour (₱)",
     overheadHeading: "Overhead",
     overheadModeLabel: "Overhead mode",
     overheadFixed: "Fixed amount for the batch",
     overheadPercent: "Percentage of materials and labour",
-    overheadFixedLabel: "Overhead for the batch (pesos)",
+    // WRITTEN HERE (v0.3.1, L, ₱)
+    overheadFixedLabel: "Overhead for the batch (₱)",
     overheadPercentLabel: "Overhead percentage",
-    testingLabelField: "Testing allowance for the batch (pesos)",
+    // WRITTEN HERE (v0.3.1, L, ₱)
+    testingLabelField: "Testing allowance for the batch (₱)",
     vatSwitch: "Prices include 12% VAT",
     vatNote: "Off: the app assumes you are not VAT-registered and records costs as paid.",
     scenarioModeLabel: (name: string) => `${name} set by`,
     scenarioModeNone: "Not set",
     scenarioModePrice: "By price",
     scenarioModeMargin: "By target margin",
-    scenarioPriceLabel: (name: string) => `${name} price per candle (pesos)`,
+    // WRITTEN HERE (v0.3.1, L, ₱)
+    scenarioPriceLabel: (name: string) => `${name} price per candle (₱)`,
     scenarioMarginLabel: (name: string) => `${name} target gross margin (%)`,
     notesFieldLabel: "Notes (optional)",
   },

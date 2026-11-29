@@ -155,6 +155,19 @@ Models: lead (Opus) wrote the plan and baseline, the read model, the L-1 data la
 
 Superseded. The wave 3 chat resumed and finished: all five tasks are reviewed and committed (see the log). The scratch file `tests/unit/_tmp/cross.test.ts` mentioned in the earlier snapshot was the orchestrator's own cross-check and has been deleted.
 
+## v0.3.1 — Fix pass (2026-11-29)
+
+Branch `fix/v0.3.1`, from `feat/v0.3-traceability` (`5d426893658fed78ca2f05ab502de1c3d76d1384`); its PR merges into that branch. Fix list, tests and what was left alone: `docs/v0.3.1.md`. The head SHA, the checks with their results and the skipped items are in the vault handoff `Projects/apps/candle/Sessions/2026-11-29 - v0.3.1 Fix Pass - Development Handoff.md`; the owner's wording review sheet is `Projects/apps/candle/Sessions/2026-11-29 - Wording Review Sheet.md`.
+
+- **Scope:** Medium findings M-1 to M-6 and the approved Low items of the traceability QA. **No schema, backup format or stored-data change** (schema 7, IndexedDB 70, format 7). The four owner decisions stay as built.
+- **M-1:** `probeStorage` waits through a slow cold first open (a new throwaway open every 5 s, three attempts, any success counts) and still answers "blocked" at once on a clear refusal.
+- **M-2 and Low focus items:** side sheets return focus to their opener; after a row is archived out of view or deleted, focus goes to the page's Add button; Clear filters focuses the search box and resets a part-typed date; hypothesis removal keeps focus in the form (already so; now tested).
+- **Wording (all in `messages.ts`, marked `WRITTEN HERE (v0.3.1, …)`):** "Your assessment" on hypothesis statuses; "Follow-up experiment" on screen (stored names unchanged); "Price scenarios", "Estimated profit", and an incomplete-sheet note that says the totals leave out the missing prices; one name for the cost editor's link back; ₱ on screen and PHP only in CSV headers; one separator; "Candles made"; CSV header "Latest cost sheet has all prices"; the report's own Print label.
+- **Tests:** `tests/unit/db/probe.test.ts`, `tests/unit/lots-ui/focus.test.tsx`, additions to the messages, batches list, investigation editor and cost editor tests, and `tests/e2e/v031-focus.spec.ts`. The verdict-word scans now cover every section a v0.3.1 string sits in, `batchCsv` included.
+- **Skipped:** the calendar-icon focus ring on date inputs. The audit's other Lows that were not on the approved list stay recorded.
+
+Models: Sonnet did the work and the checks. A Haiku subagent built the wording review sheet from the source (read-only). The lead chat (Opus) verifies the final commit.
+
 ## GitHub
 
 **B-1 is cleared (2026-11-15).** The GitHub CLI is signed in as `pwekpwek`, which is the active account and the one to push with. `jubert-natura` is still stored in the CLI but must not be used. `origin` is `https://github.com/pwekpwek/candle.git`. **The repository is public** (made public on 2026-11-15 at the owner’s request, after the owner was told it contains the spec pack, two skill notes and a local folder path). Never commit credentials, real customer data or anything else that must stay private. Branch `feat/v0.1-gramguard` was first pushed at commit `90d733c810f86fdc7193ef204fdc67a0928420b5` (waves 1 to 3) and tracks `origin/feat/v0.1-gramguard`. It is the only branch, so GitHub shows it as the default branch.

@@ -120,7 +120,7 @@ export type FilterBatches = (
  *   Batch, Batch ID, Production date, Formula, Version, Component, Material,
  *   Planned (g), Measured (g), Lot code, Supplier, Lot received, Cure plan,
  *   Burn tests, Investigations, Latest cost per sellable candle (PHP),
- *   Latest cost sheet complete.
+ *   Latest cost sheet has all prices.
  * Planned is the version's stored target at the version's precision
  * (formatWeight from @/lib/gramguard); Measured is the batch entry at 0.01 g;
  * both blank for the wick and vessel and when not entered. Lot code and

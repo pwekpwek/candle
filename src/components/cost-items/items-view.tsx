@@ -10,6 +10,8 @@ import { PageHeader } from "@/components/common/page-header";
 import {
   ArchivedTag,
   ConfirmDelete,
+  FOCUS_HOME,
+  useFocusHomeAfterRemoval,
   RowActions,
   ShowArchivedToggle,
   StatusLine,
@@ -45,6 +47,7 @@ export function ItemsView() {
       return { ok: false };
     }
   }, [reload]);
+  const focusHome = useFocusHomeAfterRemoval(loaded);
 
   function openAdd() {
     setStatus(null);
@@ -64,6 +67,7 @@ export function ItemsView() {
   async function toggleArchive(item: CostItem) {
     if (busyId) return;
     const archived = item.archivedAt !== null;
+    focusHome.arm();
     setBusyId(item.id);
     setStatus(null);
     try {
@@ -95,6 +99,7 @@ export function ItemsView() {
   async function confirmDelete() {
     if (!deleting) return;
     await getDataLayer().costItems.delete(deleting.item.id);
+    focusHome.arm();
     setStatus({ variant: "success", name: deleting.item.name, text: C.deletedDone });
     setDeleting(null);
     setReload((n) => n + 1);
@@ -172,7 +177,7 @@ export function ItemsView() {
             <Button asChild variant="ghost">
               <Link href="/materials">{C.materialsLink}</Link>
             </Button>
-            <Button onClick={openAdd}>
+            <Button onClick={openAdd} data-focus-home="">
               <PlusIcon aria-hidden="true" strokeWidth={1.75} />
               {C.addItem}
             </Button>
@@ -182,7 +187,12 @@ export function ItemsView() {
       <StatusLine status={status} />
       {body}
       <Sheet open={editor !== null} onOpenChange={(open) => (open ? undefined : setEditor(null))}>
-        <SheetContent side="responsive" aria-describedby={undefined} data-testid="item-editor">
+        <SheetContent
+          side="responsive"
+          aria-describedby={undefined}
+          data-testid="item-editor"
+          fallbackFocus={FOCUS_HOME}
+        >
           <SheetHeader>
             <SheetTitle>{editing ? C.editTitle : C.addTitle}</SheetTitle>
           </SheetHeader>

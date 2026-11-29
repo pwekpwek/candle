@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState, type Ref } from "react";
 import Link from "next/link";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { useLiveQuery } from "dexie-react-hooks";
@@ -63,6 +63,8 @@ export function BatchList() {
   // The q this component last wrote, so the URL change it causes does not reset the box mid-typing.
   const written = useRef<string | null>(null);
   const [exportFailed, setExportFailed] = useState(false);
+  const searchRef = useRef<HTMLInputElement>(null);
+  const [clearCount, setClearCount] = useState(0);
 
   function writeQuery(next: BatchQuery) {
     const qs = serializeBatchQuery(next);
@@ -115,7 +117,12 @@ export function BatchList() {
     cancelTimer();
     setSearchText("");
     written.current = "";
+    // A part-typed date has no value in the URL, so it is reset by a new key.
+    setClearCount((n) => n + 1);
     writeQuery(EMPTY_BATCH_QUERY);
+    // The Clear filters button goes away with the filters: keyboard focus
+    // moves to the search box instead of falling to the page body (v0.3.1).
+    requestAnimationFrame(() => searchRef.current?.focus());
   }
 
   let body;
@@ -162,6 +169,8 @@ export function BatchList() {
         onSearchEnter={() => writeSearch(searchText)}
         onChange={onFilterChange}
         onClear={clearFilters}
+        searchRef={searchRef}
+        resetToken={clearCount}
         exportFailed={exportFailed}
         onExport={(items) => {
           setExportFailed(false);
@@ -204,6 +213,8 @@ function Results({
   onSearchEnter,
   onChange,
   onClear,
+  searchRef,
+  resetToken,
   exportFailed,
   onExport,
 }: {
@@ -214,6 +225,8 @@ function Results({
   onSearchEnter: () => void;
   onChange: (next: BatchQuery) => void;
   onClear: () => void;
+  searchRef: Ref<HTMLInputElement>;
+  resetToken: number;
   exportFailed: boolean;
   onExport: (items: readonly BatchTraceItem[]) => void;
 }) {
@@ -229,6 +242,8 @@ function Results({
         onSearchText={onSearchText}
         onSearchEnter={onSearchEnter}
         onChange={onChange}
+        searchRef={searchRef}
+        resetToken={resetToken}
       >
         <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
           <p role="status" className="text-sm text-text-secondary">

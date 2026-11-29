@@ -306,6 +306,21 @@ describe("batch list", () => {
     expect(nav.replace).toHaveBeenLastCalledWith("/batches", { scroll: false });
   });
 
+  it("Clear filters moves focus to the search box and resets a part-typed date (v0.3.1)", async () => {
+    await seedBatches();
+    await renderList("q=nothing-like-this&lot=abc");
+    const to = screen.getByLabelText(T.toLabel) as HTMLInputElement;
+    // A partial year is only a draft: the URL has no date, so the URL change alone would not reset it.
+    fireEvent.change(to, { target: { value: "0002-11-22" } });
+    expect(to.value).toBe("0002-11-22");
+    const clear = screen.getByRole("button", { name: T.clearFilters });
+    clear.focus();
+    fireEvent.click(clear);
+    expect((screen.getByLabelText(T.toLabel) as HTMLInputElement).value).toBe("");
+    expect((screen.getByLabelText(T.fromLabel) as HTMLInputElement).value).toBe("");
+    await waitFor(() => expect(screen.getByLabelText(T.searchLabel)).toHaveFocus());
+  });
+
   it("follows the URL when it changes from elsewhere", async () => {
     await seedBatches();
     nav.search = "from=2026-11-01&to=2026-11-07";

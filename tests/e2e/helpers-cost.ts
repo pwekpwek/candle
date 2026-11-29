@@ -99,7 +99,7 @@ export async function setDefaultPrice(page: Page, material: string, price: strin
   await row.getByRole("button", { name: material, exact: true }).first().click();
   const editor = visible(page.getByTestId("material-editor"));
   await expect(editor).toBeVisible({ timeout: SLOW });
-  await editor.getByLabel(/^Default price (per kg|each) in pesos/).fill(price);
+  await editor.getByLabel(/^Default price (per kg|each) \(₱/).fill(price);
   await editor.getByRole("button", { name: "Save", exact: true }).click();
   await expectDone(page, "Saved.");
   await expect(visible(page.getByTestId("material-editor"))).toHaveCount(0);
@@ -111,7 +111,7 @@ export type Purchase = { paid: string; quantity: string; unit?: "kg" | "g" };
 
 async function fillPurchase(page: Page, purchase: Purchase) {
   const sheet = lotEditor(page);
-  await sheet.getByLabel(/^Amount paid in pesos/).fill(purchase.paid);
+  await sheet.getByLabel(/^Amount paid \(₱/).fill(purchase.paid);
   await sheet.getByLabel(/^Quantity received/).fill(purchase.quantity);
   if (purchase.unit !== undefined && (await sheet.getByLabel("Unit", { exact: true }).count()) > 0) {
     await sheet.getByLabel("Unit", { exact: true }).selectOption({ label: purchase.unit });
@@ -160,7 +160,7 @@ export async function addPackagingItem(page: Page, name: string, price: string) 
   const sheet = itemEditor(page);
   await expect(sheet).toBeVisible({ timeout: SLOW });
   await sheet.getByLabel("Name", { exact: true }).fill(name);
-  await sheet.getByLabel("Price each in pesos").fill(price);
+  await sheet.getByLabel("Price each (₱)").fill(price);
   await sheet.getByRole("button", { name: "Save", exact: true }).click();
   await expectDone(page, "Added.");
   await expect(itemEditor(page)).toHaveCount(0);

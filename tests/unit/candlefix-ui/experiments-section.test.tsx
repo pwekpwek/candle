@@ -31,7 +31,7 @@ describe("ExperimentsSection", () => {
     render(<ExperimentsSection investigationId={w.investigation.id} />);
     const card = await screen.findByTestId("experiment-card");
     expect(card.textContent).toContain(`${MESSAGES.candleFix.hypothesisLabel}: The wick is small for the tin.`);
-    expect(card.textContent).toContain(MESSAGES.candleFix.hypothesisStatus.open);
+    expect(card.textContent).toContain(MESSAGES.candleFix.hypothesisAssessment(MESSAGES.candleFix.hypothesisStatus.open));
     expect(within(card).getByRole("link", { name: "FIX-B" }).getAttribute("href")).toBe(`/batches/${w.followUp.id}`);
     expect(within(card).getByRole("link", { name: X.versionText(2) }).getAttribute("href")).toBe(
       `/formulas/${w.second.formula.id}/versions/${w.second.version.id}`,

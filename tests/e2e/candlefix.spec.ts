@@ -76,7 +76,7 @@ test("record an issue: field errors first, then save, reload and the batch page"
   await vfield(page, "Hypothesis 1: Your hypothesis").fill("The container was cold when I poured.");
   await visible(page.getByRole("button", { name: "Add hypothesis" })).click();
   await vfield(page, "Hypothesis 2: Your hypothesis").fill("The pour was too hot.");
-  await vfield(page, "Hypothesis 2: Status").selectOption({ label: "Being tested" });
+  await vfield(page, "Hypothesis 2: Your assessment").selectOption({ label: "Being tested" });
   await vfield(page, "Hypothesis 2: Notes (optional)").fill("Try 5 degrees cooler.");
   await saveInvestigationButton(page).click();
 
@@ -152,7 +152,7 @@ test("edit: change a status; unticking an issue keeps its checked item under 'Fr
   await openEditInvestigation(page, id);
   await expect(issueBox(page, "frosting")).toBeChecked();
   await expect(checkBox(page, "frosting.pour-temperature")).toBeChecked();
-  await vfield(page, "Hypothesis 1: Status").selectOption({ label: "Being tested" });
+  await vfield(page, "Hypothesis 1: Your assessment").selectOption({ label: "Being tested" });
   await issueBox(page, "frosting").uncheck();
   const kept = visible(tid(page, "no-longer-listed"));
   await expect(kept).toBeVisible();
@@ -226,7 +226,7 @@ test("a hypothesis to a follow-up batch: experiment, timeline and before-and-aft
   // The investigation page: experiment card and timeline.
   await openInvestigation(page, s.investigationId, "Frosted tops");
   const section = tid(page, "experiments-section");
-  await expect(section).toContainText("Corrective experiments");
+  await expect(section).toContainText("Follow-up experiments");
   const card = section.getByTestId("experiment-card");
   await expect(card).toHaveCount(1, { timeout: SLOW });
   await expect(card).toContainText("Hypothesis: The pour was too hot.");
@@ -321,7 +321,7 @@ test("delete rules: refusals, the editor alert, then experiment and investigatio
   await page.getByRole("button", { name: "Delete batch" }).click();
   dialog = page.getByRole("dialog");
   await expect(dialog.getByTestId("delete-blocked-follow-up")).toContainText(
-    "This batch is the follow-up batch of 1 corrective experiment.",
+    "This batch is the follow-up batch of 1 follow-up experiment.",
     { timeout: SLOW },
   );
   await expect(dialog).toContainText("This batch has 1 burn test.");
@@ -335,7 +335,7 @@ test("delete rules: refusals, the editor alert, then experiment and investigatio
   await page.getByRole("button", { name: "Delete", exact: true }).click();
   dialog = page.getByRole("dialog");
   await expect(dialog.getByTestId("delete-blocked-experiments")).toContainText(
-    "This burn test is listed by 1 corrective experiment",
+    "This burn test is listed by 1 follow-up experiment",
     { timeout: SLOW },
   );
   await expect(dialog.getByRole("button", { name: "Delete burn test" })).toHaveCount(0);
@@ -349,7 +349,7 @@ test("delete rules: refusals, the editor alert, then experiment and investigatio
   await visible(page.getByRole("button", { name: "Remove hypothesis 2" })).click();
   await expect(hypothesisCards(page)).toHaveCount(1);
   await saveInvestigationButton(page, "Save changes").click();
-  const alert = page.getByText(/^Hypothesis 2 \(The pour was too hot\.\) has a corrective experiment, so it cannot be removed/);
+  const alert = page.getByText(/^Hypothesis 2 \(The pour was too hot\.\) has a follow-up experiment, so it cannot be removed/);
   await expect(alert).toBeVisible();
   await expect(page).toHaveURL(new RegExp(`/investigations/${s.investigationId}/edit`));
   await expect(hypothesisCards(page)).toHaveCount(2);
@@ -363,7 +363,7 @@ test("delete rules: refusals, the editor alert, then experiment and investigatio
   await page.getByRole("button", { name: "Delete", exact: true }).click();
   dialog = page.getByRole("dialog");
   await expect(dialog.getByRole("heading", { name: "Delete this investigation?" })).toBeVisible();
-  await expect(dialog.getByTestId("delete-impact")).toContainText("its 2 photos and 1 corrective experiment", {
+  await expect(dialog.getByTestId("delete-impact")).toContainText("its 2 photos and 1 follow-up experiment", {
     timeout: SLOW,
   });
   await dialog.getByRole("button", { name: "Keep investigation" }).click();
@@ -372,17 +372,17 @@ test("delete rules: refusals, the editor alert, then experiment and investigatio
   // Delete the experiment alone: the follow-up batch and burn test stay.
   await page.getByRole("link", { name: /^Edit experiment with/ }).click();
   await expect(page).toHaveURL(new RegExp(`/experiments/${s.experimentId}$`), { timeout: SLOW });
-  await waitForHeading(page, "Edit corrective experiment");
+  await waitForHeading(page, "Edit follow-up experiment");
   await visible(page.getByRole("button", { name: "Delete experiment" })).click();
   dialog = page.getByRole("dialog");
-  await expect(dialog.getByRole("heading", { name: "Delete this corrective experiment?" })).toBeVisible();
+  await expect(dialog.getByRole("heading", { name: "Delete this follow-up experiment?" })).toBeVisible();
   await dialog.getByRole("button", { name: "Keep it" }).click();
   await expect(dialog).toHaveCount(0);
   await visible(page.getByRole("button", { name: "Delete experiment" })).click();
   await page.getByRole("dialog").getByRole("button", { name: "Delete experiment" }).click();
   await expect(page).toHaveURL(new RegExp(`/investigations/${s.investigationId}$`), { timeout: SLOW });
   await waitForHeading(page, "Frosted tops");
-  await expect(page.getByText("No corrective experiments yet")).toBeVisible({ timeout: SLOW });
+  await expect(page.getByText("No follow-up experiments yet")).toBeVisible({ timeout: SLOW });
   await expect(tid(page, "experiment-card")).toHaveCount(0);
 
   // The burn test and the follow-up batch are untouched: the burn test can be deleted again.
@@ -399,7 +399,7 @@ test("delete rules: refusals, the editor alert, then experiment and investigatio
   await page.getByRole("button", { name: "Delete", exact: true }).click();
   dialog = page.getByRole("dialog");
   await expect(dialog.getByTestId("delete-impact")).toContainText("its 2 photos.", { timeout: SLOW });
-  await expect(dialog.getByTestId("delete-impact")).not.toContainText("corrective experiment");
+  await expect(dialog.getByTestId("delete-impact")).not.toContainText("follow-up experiment");
   await dialog.getByRole("button", { name: "Delete investigation" }).click();
   await expect(page).toHaveURL(new RegExp(`/batches/${s.origId}$`), { timeout: SLOW });
   await waitForHeading(page, "ORIG");

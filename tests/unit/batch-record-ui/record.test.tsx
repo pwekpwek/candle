@@ -171,7 +171,7 @@ describe("batch record sections", () => {
     );
     const block = screen.getByTestId("record-hypotheses");
     expect(block.textContent).toContain("The jar was cold");
-    expect(block.textContent).toContain(MESSAGES.candleFix.hypothesisStatus.testing);
+    expect(block.textContent).toContain(MESSAGES.candleFix.hypothesisAssessment(MESSAGES.candleFix.hypothesisStatus.testing));
     expect(within(block).getByRole("heading", { name: R.hypothesesHeading })).toBeTruthy();
     expect(screen.getByText(/White patches on the sides/).closest("[data-testid=record-hypotheses]")).toBeNull();
     const exp = screen.getByTestId("record-experiment");
@@ -274,6 +274,8 @@ describe("batch record page and report from stored data", () => {
     expect(await screen.findByTestId("record-report")).toBeTruthy();
     expect(screen.getByTestId("record-report-statement").textContent).toBe(R.reportStatement);
     expect(screen.getByTestId("report-actions").className).toContain("print:hidden");
+    // The Print button reads its label from the batch record's own messages (v0.3.1).
+    expect(within(screen.getByTestId("report-actions")).getByRole("button", { name: R.reportPrint })).toBeTruthy();
     expect(screen.getByText(/^Prepared on /)).toBeTruthy();
     expect(screen.getByTestId("record-version")).toBeTruthy();
     expect(screen.getByText(R.costNone)).toBeTruthy();

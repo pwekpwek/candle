@@ -12,8 +12,9 @@ export function localDateOf(isoTimestamp: string): string {
   return todayLocal(date);
 }
 
+/** A hypothesis status as the maker's own assessment (v0.3.1, M-3), for places that sit next to measured figures. */
 export function statusLabel(status: HypothesisStatus): string {
-  return F.hypothesisStatus[status];
+  return F.hypothesisAssessment(F.hypothesisStatus[status]);
 }
 
 export const experimentHref = (investigationId: string, experimentId: string) =>

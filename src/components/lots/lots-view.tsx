@@ -21,6 +21,8 @@ import { LotForm, type LotOutcome } from "./lot-form";
 import {
   ArchivedTag,
   ConfirmDelete,
+  FOCUS_HOME,
+  useFocusHomeAfterRemoval,
   RowActions,
   SELECT_CLASS,
   ShowArchivedToggle,
@@ -64,6 +66,7 @@ export function LotsView({ initialMaterialId }: LotsViewProps) {
       return { ok: false };
     }
   }, [reload]);
+  const focusHome = useFocusHomeAfterRemoval(loaded);
 
   const materials = loaded?.ok ? loaded.materials : [];
   // An id that is not a material here (a stale link) is the same as no filter.
@@ -90,6 +93,7 @@ export function LotsView({ initialMaterialId }: LotsViewProps) {
   async function toggleArchive(item: MaterialLotListItem) {
     if (busyId) return;
     const archived = item.lot.archivedAt !== null;
+    focusHome.arm();
     setBusyId(item.lot.id);
     setStatus(null);
     try {
@@ -110,6 +114,7 @@ export function LotsView({ initialMaterialId }: LotsViewProps) {
   async function confirmDelete() {
     if (!deleting) return;
     await getDataLayer().materialLots.delete(deleting.lot.id);
+    focusHome.arm();
     setStatus({ variant: "success", name: deleting.lot.code, text: L.deletedDone });
     setDeleting(null);
     setReload((n) => n + 1);
@@ -221,7 +226,7 @@ export function LotsView({ initialMaterialId }: LotsViewProps) {
             <Button asChild variant="outline">
               <Link href="/materials/suppliers">{L.suppliersLink}</Link>
             </Button>
-            <Button onClick={openAdd}>
+            <Button onClick={openAdd} data-focus-home="">
               <PlusIcon aria-hidden="true" strokeWidth={1.75} />
               {L.addLot}
             </Button>
@@ -231,7 +236,12 @@ export function LotsView({ initialMaterialId }: LotsViewProps) {
       <StatusLine status={status} />
       {body}
       <Sheet open={editor !== null} onOpenChange={(open) => (open ? undefined : setEditor(null))}>
-        <SheetContent side="responsive" aria-describedby={undefined} data-testid="lot-editor">
+        <SheetContent
+          side="responsive"
+          aria-describedby={undefined}
+          data-testid="lot-editor"
+          fallbackFocus={FOCUS_HOME}
+        >
           <SheetHeader>
             <SheetTitle>{editing ? L.editTitle : L.addTitle}</SheetTitle>
           </SheetHeader>

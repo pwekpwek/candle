@@ -92,8 +92,8 @@ describe("investigation page", () => {
     const cards = within(block).getAllByTestId("hypothesis-card");
     expect(cards).toHaveLength(2);
     expect(within(cards[0]).getByText(M.hypothesisHeading(1))).toBeInTheDocument();
-    expect(within(cards[0]).getByTestId("hypothesis-status")).toHaveTextContent(M.hypothesisStatus.testing);
-    expect(within(cards[1]).getByTestId("hypothesis-status")).toHaveTextContent(M.hypothesisStatus.setAside);
+    expect(within(cards[0]).getByTestId("hypothesis-status")).toHaveTextContent(M.hypothesisAssessment(M.hypothesisStatus.testing));
+    expect(within(cards[1]).getByTestId("hypothesis-status")).toHaveTextContent(M.hypothesisAssessment(M.hypothesisStatus.setAside));
     expect(within(cards[0]).getByRole("link", { name: M.hypothesisFollowUpFor(1) })).toHaveAttribute(
       "href",
       `/investigations/${s.inv.id}/experiments/new?hypothesis=${s.inv.hypotheses[0].id}`,
@@ -142,7 +142,7 @@ describe("investigation page", () => {
     const dialog = await screen.findByRole("dialog");
     expect(await within(dialog).findByTestId("delete-impact")).toHaveTextContent(M.deleteImpact(3, 1));
     expect(within(dialog).getByTestId("delete-impact")).toHaveTextContent(
-      "This deletes the investigation, its 3 photos and 1 corrective experiment. The batches and burn tests stay.",
+      "This deletes the investigation, its 3 photos and 1 follow-up experiment. The batches and burn tests stay.",
     );
     fireEvent.click(within(dialog).getByRole("button", { name: M.deleteConfirm }));
     await waitFor(() => expect(nav.replace).toHaveBeenCalledWith(`/batches/${s.original.id}`));

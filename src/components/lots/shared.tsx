@@ -1,6 +1,6 @@
 "use client";
 
-import { useRef, useState, type ReactNode } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 import { Notice } from "@/components/common/notice";
 import { Button } from "@/components/ui/button";
 import {
@@ -23,6 +23,46 @@ export type Status = { variant: "success" | "error"; name: string; text: string 
 
 export function codeOf(error: unknown): DataErrorCode | null {
   return error instanceof DataError ? error.code : null;
+}
+
+/** The attribute that marks the control keyboard focus goes to when the one the maker used is gone. */
+export const FOCUS_HOME_ATTR = "data-focus-home";
+/** The selector for it, for `SheetContent`'s `fallbackFocus`. */
+export const FOCUS_HOME = `[${FOCUS_HOME_ATTR}]`;
+
+/**
+ * After a row is archived out of view or deleted, the button the maker pressed is gone
+ * and focus would drop to the page body. `arm()` asks for focus to be moved to
+ * the page's "Add" button (the element marked `data-focus-home`) once the list
+ * has reloaded and focus is found on the body. It never takes focus from a
+ * control the maker has moved to, and gives up after a few seconds. A confirmed
+ * delete arms it too: `ConfirmDelete` returns focus to the same place when the
+ * dialog closes after the row is gone, and this covers the other order.
+ */
+export function useFocusHomeAfterRemoval(listVersion: unknown) {
+  const armedAt = useRef<number | null>(null);
+
+  useEffect(() => {
+    if (armedAt.current === null) return;
+    if (Date.now() - armedAt.current > 5000) {
+      armedAt.current = null;
+      return;
+    }
+    const active = document.activeElement;
+    if (active === null || active === document.body || !active.isConnected) {
+      armedAt.current = null;
+      document.querySelector<HTMLElement>(FOCUS_HOME)?.focus();
+    }
+  }, [listVersion]);
+
+  return {
+    arm() {
+      armedAt.current = Date.now();
+    },
+    disarm() {
+      armedAt.current = null;
+    },
+  };
 }
 
 export function StatusLine({ status }: { status: Status }) {
@@ -103,10 +143,12 @@ export function RowActions({
       <Button type="button" variant="outline" aria-label={labels.editLabel} onClick={onEdit}>
         {labels.edit}
       </Button>
+      {/* `busy` locks the button but keeps it focusable; `disabled` would drop
+          keyboard focus to the page body while the change is saved (v0.3.1). */}
       <Button
         type="button"
         variant="outline"
-        disabled={busy}
+        busy={busy}
         aria-label={archived ? labels.unarchiveLabel : labels.archiveLabel}
         onClick={onToggleArchive}
       >
@@ -181,7 +223,7 @@ export function ConfirmDelete({
         }
       }}
     >
-      <DialogContent>
+      <DialogContent fallbackFocus={FOCUS_HOME}>
         <DialogHeader>
           <DialogTitle>{title}</DialogTitle>
           <DialogDescription>{body}</DialogDescription>

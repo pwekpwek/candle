@@ -53,9 +53,15 @@ function DialogContent({
   showCloseButton = true,
   onOpenAutoFocus,
   onCloseAutoFocus,
+  fallbackFocus,
   ...props
 }: React.ComponentProps<typeof DialogPrimitive.Content> & {
   showCloseButton?: boolean
+  /**
+   * A CSS selector for where focus goes on close when the control that opened
+   * the dialog is gone (for example after the confirmed delete removed its row).
+   */
+  fallbackFocus?: string
 }) {
   // Dialogs here are mostly controlled and have no DialogTrigger, so Radix has
   // nothing to hand focus back to. Remember what had focus as the dialog opens
@@ -79,6 +85,12 @@ function DialogContent({
           if (target && target !== document.body && target.isConnected) {
             event.preventDefault()
             target.focus()
+          } else if (fallbackFocus) {
+            const home = document.querySelector<HTMLElement>(fallbackFocus)
+            if (home) {
+              event.preventDefault()
+              home.focus()
+            }
           }
         }}
         className={cn(
